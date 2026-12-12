@@ -22,3 +22,12 @@ CREATE TABLE availability (
   start_time time not null,
   end_time time check(end_time > start_time) not null
 );
+create table bookings (
+  id integer generated always as identity primary key,
+  patient_id integer not null REFERENCES users(id),
+  provider_id integer not null references providers(id),
+  start_time timestamptz not null,
+  status text check(status in('booked','cancelled','checked_in')) default 'booked' not null,
+  checked_in_by integer references users(id),
+  created_at timestamptz not null default now()
+);
