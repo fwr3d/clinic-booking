@@ -31,3 +31,6 @@ create table bookings (
   checked_in_by integer references users(id),
   created_at timestamptz not null default now()
 );
+create unique index one_booking_per_slot
+  on bookings (provider_id, start_time)
+  where status <> 'cancelled';
