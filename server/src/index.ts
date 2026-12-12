@@ -25,6 +25,23 @@ app.get("/api/providers/:id", async (req, res) => {
   }
   res.json(result.rows[0]);
 });
+app.get("/api/providers/:id/slots", async (req, res) => {
+  const date = req.query.date;
+
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: "date must be YYYY-MM-DD" });
+  }
+
+  const provider = await pool.query(
+    "SELECT visit_length FROM providers WHERE id = $1",
+    [req.params.id]
+  );
+  if (provider.rows.length===0) {
+    return res.status(404).json({ error: "Provider not found" });
+  }
+
+  res.json({ date, visit_length: provider.rows[0].visit_length });
+});
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
