@@ -40,7 +40,12 @@ app.get("/api/providers/:id/slots", async (req, res) => {
     return res.status(404).json({ error: "Provider not found" });
   }
 
-  res.json({ date, visit_length: provider.rows[0].visit_length });
+  const avail = await pool.query(
+    "SELECT start_time, end_time FROM availability WHERE provider_id = $1 AND day = EXTRACT(DOW FROM $2::date)",
+    [req.params.id, date]
+  );
+
+  res.json(avail.rows); // temporary, so we can test
 });
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
