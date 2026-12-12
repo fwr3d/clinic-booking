@@ -13,7 +13,10 @@ app.get("/api/health", async (_req, res) => {
     res.status(500).json({ ok: false, db: "not connected" });
   }
 });
-
+app.get("/api/providers", async (req, res) => {
+  const result = await pool.query("select * from providers");
+  res.json(result.rows);
+});
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
