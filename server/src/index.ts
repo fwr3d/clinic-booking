@@ -45,7 +45,12 @@ app.get("/api/providers/:id/slots", async (req, res) => {
     [req.params.id, date]
   );
 
-  res.json(avail.rows); // temporary, so we can test
+    const booked = await pool.query(
+    "SELECT start_time FROM bookings WHERE provider_id = $1 AND start_time::date = $2::date AND status <> 'cancelled'",
+    [req.params.id, date]
+  );
+
+  res.json({ avail: avail.rows, booked: booked.rows }); // temporary
 });
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
