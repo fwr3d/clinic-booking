@@ -1,0 +1,45 @@
+# API
+
+Express + TypeScript, served at `http://localhost:3001`. All responses are JSON. Code: [`server/src/index.ts`](../server/src/index.ts).
+
+## Endpoints
+
+| Status | Method | Path | What it does |
+| --- | --- | --- | --- |
+| Done | GET | `/api/health` | Checks the API can reach the database |
+| Done | GET | `/api/providers` | Lists all providers |
+| Done | GET | `/api/providers/:id` | One provider, 404 if missing |
+| In progress | GET | `/api/providers/:id/slots?date=YYYY-MM-DD` | Open times for that provider on that day |
+| Planned | POST | `/api/bookings` | Book a slot; a clash with the unique index returns "that time was just taken" |
+| Planned | GET | `/api/bookings/mine` | The signed-in patient's visits |
+| Planned | PATCH | `/api/bookings/:id/cancel` | Cancel a visit (frees the time) |
+| Planned | PATCH | `/api/bookings/:id/reschedule` | Move a visit to another open time |
+| Planned | GET | `/api/schedule/today` | Staff: every provider's visits today |
+| Planned | PATCH | `/api/bookings/:id/check-in` | Staff: mark a patient checked in |
+| Planned | POST | `/api/auth/login` | Sign in (passwords hashed with bcryptjs) |
+
+## Errors
+
+| Code | When | Body |
+| --- | --- | --- |
+| 400 | Bad input, e.g. a missing or malformed date | `{ "error": "date must be YYYY-MM-DD" }` |
+| 403 | Signed in but not allowed (e.g. a patient on a staff page) | `{ "error": "..." }` |
+| 404 | The thing doesn't exist | `{ "error": "Provider not found" }` |
+| 409 | Slot already taken | `{ "error": "..." }` |
+
+## Open slots
+
+`GET /api/providers/1/slots?date=2026-12-14`
+
+1. Validate `date` (400) and load the provider's `visit_length` (404 if missing).
+2. Get the provider's availability for that weekday: `EXTRACT(DOW FROM date)` gives 0 = Sunday … 6 = Saturday, matching `availability.day`.
+3. Get start times already booked that day where `status <> 'cancelled'`.
+4. Cut each availability window into `visit_length` pieces and drop the booked ones.
+
+Example: Dr. Patel works Monday 09:00–17:00 with 30-minute visits, and 10:00 is booked:
+
+```json
+["09:00", "09:30", "10:30", "11:00", "...", "16:30"]
+```
+
+A day with no hours returns `[]`.
