@@ -1,0 +1,48 @@
+# Architecture
+
+Three parts. The browser never touches the database: every read and write goes through the API, which checks who you are and what you may do.
+
+```
+┌──────────────────┐   fetch /api/...   ┌───────────────────┐   SQL ($1 params)   ┌──────────────┐
+│ React (client/)  │ ─────────────────▶ │ Express (server/) │ ──────────────────▶ │ PostgreSQL   │
+│ Vite, port 5173  │ ◀───── JSON ────── │ port 3001         │ ◀────── rows ────── │ clinic_app   │
+└──────────────────┘                    └───────────────────┘                     └──────────────┘
+```
+
+In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts`](../client/vite.config.ts)), so the frontend calls `fetch('/api/providers')` with no CORS setup.
+
+## Folders
+
+| Path | What's in it |
+| --- | --- |
+| `client/` | React + TypeScript app (Vite) |
+| `client/src/App.tsx` | Current page: the providers list |
+| `client/src/tokens.css` | Design tokens (colors, radii, motion) |
+| `server/src/index.ts` | Express app and all routes |
+| `server/src/db.ts` | The `pg` connection pool, configured from `DATABASE_URL` |
+| `server/src/seed.ts` | Loads `db/seed.sql` (`npm.cmd run seed`) |
+| `server/.env` | `PORT` and `DATABASE_URL`. Gitignored; copy from `.env.example` |
+| `db/schema.sql` | Tables, constraints, the double-booking index |
+| `db/seed.sql` | 4 providers and their weekly hours. Wipes bookings |
+| `docs/` | These docs |
+
+## A booking, end to end (planned)
+
+1. The patient picks a time and clicks **Confirm booking**.
+2. React sends `POST /api/bookings` with the provider and start time.
+3. The API checks the user is a signed-in patient.
+4. The API inserts the row. If the unique index rejects it, someone else just took the slot, and the API returns 409 "that time was just taken".
+5. React shows the booked toast, or the error with fresh times.
+
+## Open slots, end to end
+
+`GET /api/providers/:id/slots?date=YYYY-MM-DD` → validate the date → load `visit_length` → availability rows for that weekday → booked times that day (not cancelled) → cut hours into `visit_length` slots, minus booked ones → `["09:00", "09:30", ...]`. Details in [API.md](API.md#open-slots).
+
+## Security basics
+- **Parameterized queries everywhere** (`$1`, `$2`), so user input is always data, never SQL.
+- **Secrets stay in `server/.env`**, which is gitignored.
+- **Passwords are stored only as hashes** (bcryptjs, planned).
+- **Roles are checked in the API**, not just hidden in the UI: a patient calling a staff route gets 403.
+
+## Running locally
+See the [README](../README.md#run-it-locally-windows-powershell).

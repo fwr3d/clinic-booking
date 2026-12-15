@@ -31,7 +31,7 @@ Highlights:
 - **Time-zone safe.** Bookings are `timestamptz`, so a 9:00 visit shows as 9:00 wherever the server runs.
 - **SQL-injection safe.** Every query is parameterized.
 
-More detail: [database](docs/DATABASE.md) · [API](docs/API.md) · [decisions](docs/DECISIONS.md) · [roadmap](docs/ROADMAP.md)
+More detail: [architecture](docs/ARCHITECTURE.md) · [design](docs/DESIGN.md) · [database](docs/DATABASE.md) · [API](docs/API.md) · [decisions](docs/DECISIONS.md) · [roadmap](docs/ROADMAP.md)
 
 ## Run it locally (Windows PowerShell)
 

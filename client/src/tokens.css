@@ -1,0 +1,28 @@
+/* Design tokens. See docs/DESIGN.md. */
+:root {
+  --bg: #ffffff;
+  --ink: #0b0b0f;
+  --navy: #14286b;
+  --blue: #2f6bff;
+  --navy-tint: #eceef3;
+  --navy-ink: #101f55;
+  --muted: #6b6b76;
+  --line: #ececef;
+  --line-strong: #e4e4e7;
+  --disabled-bg: #f4f4f6;
+  --disabled-ink: #a1a1aa;
+
+  --font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-card: 26px;
+  --radius-day: 20px;
+  --radius-bar: 22px;
+  --radius-pill: 999px;
+
+  --shadow-lift: 0 10px 24px rgba(20, 40, 107, 0.12);
+  --shadow-bar: 0 18px 40px rgba(11, 11, 15, 0.28);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spin: cubic-bezier(0.7, 0, 0.3, 1);
+}
