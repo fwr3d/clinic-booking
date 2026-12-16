@@ -29,8 +29,16 @@ body {
 }
 
 .logo {
-  font-weight: 700;
-  color: var(--accent);
+  display: inline-flex;
+  padding: 8px;
+  margin: -8px;
+  border-radius: 12px;
+}
+
+.status.loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .main {

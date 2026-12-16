@@ -36,7 +36,7 @@ Dec 22 ─────────── Frontend ──────────
 
 ## 4. Frontend (Dec 22 – Jan 12)
 - [x] Vite + React + TypeScript app, providers page wired to the API
-- [ ] Restyle to the approved design (navy, Geist, Capsule placeholder, no name)
+- [ ] Restyle to the approved design (navy, Geist, Halfway logo, no name)
 - [ ] Login screen with demo patient and staff buttons
 - [ ] Provider cards with filters
 - [ ] Booking flow: day, open time, confirm
@@ -53,7 +53,7 @@ Dec 22 ─────────── Frontend ──────────
 
 ## 6. Name, logo and domain (optional, by Feb 7)
 - [ ] Final app name
-- [ ] Real logo (replaces the Capsule placeholder)
+- [x] Real logo: Halfway (replaces the Capsule placeholder)
 - [ ] Free domain through the GitHub Student Pack
 
 ## 7. After v1, in order

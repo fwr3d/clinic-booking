@@ -1,0 +1,156 @@
+/* Halfway mark and its motions. See docs/DESIGN.md. */
+.logo-mark {
+  display: block;
+  overflow: visible;
+}
+
+.logo-left {
+  fill: var(--navy, #14286b);
+}
+
+.logo-right {
+  fill: var(--blue, #2f6bff);
+}
+
+.logo-body,
+.logo-ring {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+}
+
+.logo-ring {
+  fill: none;
+  stroke: var(--blue, #2f6bff);
+  stroke-width: 1.6;
+  opacity: 0;
+}
+
+/* Arrive: halves slide in from above and below, once. */
+.logo-arrive .logo-left {
+  animation: logo-arrive-l 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.logo-arrive .logo-right {
+  animation: logo-arrive-r 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes logo-arrive-l {
+  from { transform: translateY(-40px); opacity: 0; }
+}
+@keyframes logo-arrive-r {
+  from { transform: translateY(40px); opacity: 0; }
+}
+
+/* Rock: a small nod on hover. Add .logo-hover to the mark or its link. */
+.logo-hover:hover .logo-body,
+.logo-hover.logo-mark:hover .logo-body {
+  animation: logo-rock 0.45s ease-in-out;
+}
+@keyframes logo-rock {
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+/* Breathe: halves drift apart and back while loading. */
+.logo-breathe .logo-left {
+  animation: logo-breathe-l 1.1s ease-in-out infinite alternate;
+}
+.logo-breathe .logo-right {
+  animation: logo-breathe-r 1.1s ease-in-out infinite alternate;
+}
+@keyframes logo-breathe-l {
+  to { transform: translateY(-5px); }
+}
+@keyframes logo-breathe-r {
+  to { transform: translateY(5px); }
+}
+
+/* Trade places: half turns that swap navy and blue. */
+.logo-trade .logo-body {
+  animation: logo-trade 1.6s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+}
+@keyframes logo-trade {
+  0%, 10% { transform: rotate(0); }
+  45%, 60% { transform: rotate(180deg); }
+  95%, 100% { transform: rotate(360deg); }
+}
+
+/* Pass: halves slide past each other, once. */
+.logo-pass .logo-left {
+  animation: logo-pass-l 0.4s ease-in-out;
+}
+.logo-pass .logo-right {
+  animation: logo-pass-r 0.4s ease-in-out;
+}
+@keyframes logo-pass-l {
+  50% { transform: translateY(14px); }
+}
+@keyframes logo-pass-r {
+  50% { transform: translateY(-14px); }
+}
+
+/* Not this time: a short shake, once. */
+.logo-nope .logo-left {
+  animation: logo-nope-l 0.5s linear;
+}
+.logo-nope .logo-right {
+  animation: logo-nope-r 0.5s linear;
+}
+@keyframes logo-nope-l {
+  20% { transform: translateY(-5px); }
+  40% { transform: translateY(4px); }
+  60% { transform: translateY(-3px); }
+  80% { transform: translateY(1.5px); }
+}
+@keyframes logo-nope-r {
+  20% { transform: translateY(5px); }
+  40% { transform: translateY(-4px); }
+  60% { transform: translateY(3px); }
+  80% { transform: translateY(-1.5px); }
+}
+
+/* Snap shut: halves meet with an overshoot, ring pulses out. Stays shut. */
+.logo-snap .logo-left {
+  animation: logo-snap-l 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.logo-snap .logo-right {
+  animation: logo-snap-r 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.logo-snap .logo-ring {
+  animation: logo-ring 0.9s ease-out 0.25s;
+}
+@keyframes logo-snap-l {
+  60% { transform: translateY(8.5px); }
+  to { transform: translateY(7px); }
+}
+@keyframes logo-snap-r {
+  60% { transform: translateY(-8.5px); }
+  to { transform: translateY(-7px); }
+}
+@keyframes logo-ring {
+  from { opacity: 1; transform: scale(0.75); }
+  to { opacity: 0; transform: scale(1.3); }
+}
+
+/* Ping: the blue half taps twice, once. */
+.logo-ping .logo-right {
+  animation: logo-ping 0.8s ease-in-out;
+}
+@keyframes logo-ping {
+  25%, 75% { transform: translateY(5px); }
+  50% { transform: none; }
+}
+
+/* Open up: the navy half lifts like a lid, once. */
+.logo-open .logo-left {
+  transform-box: fill-box;
+  transform-origin: 100% 0%;
+  animation: logo-open 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes logo-open {
+  50% { transform: rotate(-25deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark * {
+    animation: none !important;
+  }
+}

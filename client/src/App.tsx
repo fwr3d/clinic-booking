@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Logo from './Logo.tsx'
 
 type Provider = {
   id: number
@@ -35,14 +36,21 @@ export default function App() {
   return (
     <div className="page">
       <header className="header">
-        <span className="logo">Clinic Booking</span>
+        <a href="/" className="logo logo-hover" aria-label="Home">
+          <Logo size={28} motion="arrive" />
+        </a>
       </header>
 
       <main className="main">
         <h1>Book a visit</h1>
         <p className="lead">Pick a doctor to see their open times.</p>
 
-        {loading && <p className="status">Loading doctors…</p>}
+        {loading && (
+          <p className="status loading">
+            <Logo size={24} motion="breathe" />
+            Loading doctors…
+          </p>
+        )}
         {error && <p className="status error">{error}</p>}
         {!loading && !error && providers.length === 0 && (
           <p className="status">No doctors yet.</p>

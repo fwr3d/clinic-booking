@@ -2,12 +2,12 @@
 
 Modern and clean: crisp white, near-black ink, one navy accent. Sans-serif only. Motion is functional (loading, picking, confirming), never decorative splash screens. Approved 2026-12-11.
 
-Tokens in code: [`client/src/tokens.css`](../client/src/tokens.css). Logo component: [`client/src/Capsule.tsx`](../client/src/Capsule.tsx).
+Tokens in code: [`client/src/tokens.css`](../client/src/tokens.css). Logo component: [`client/src/Logo.tsx`](../client/src/Logo.tsx), motions in [`client/src/logo.css`](../client/src/logo.css).
 
 ## Rules
 - Sans-serif only (Geist). No serif fonts, no cream or warm palettes, no novelty styles.
 - One accent color (navy). Light navy tints are fine in the UI.
-- **No app name anywhere in the UI** until a name is chosen. The header shows only the Capsule mark.
+- **No app name anywhere in the UI** until a name is chosen. The header shows only the Halfway mark.
 - Respect `prefers-reduced-motion`: every animation turns off.
 
 ## Color
@@ -17,7 +17,7 @@ Tokens in code: [`client/src/tokens.css`](../client/src/tokens.css). Logo compon
 | `--bg` | `#FFFFFF` | Page and card background |
 | `--ink` | `#0B0B0F` | Text, dark buttons, the confirm bar |
 | `--navy` | `#14286B` | The accent: selected day and time, avatars, primary actions |
-| `--blue` | `#2F6BFF` | Capsule's second half, confirm ring |
+| `--blue` | `#2F6BFF` | Halfway's right half, confirm ring |
 | `--navy-tint` | `#ECEEF3` | Soft badges ("Next open: Today 2:30 PM") |
 | `--navy-ink` | `#101F55` | Text on navy tint |
 | `--muted` | `#6B6B76` | Secondary text, nav links, section labels |
@@ -62,15 +62,24 @@ Hover ("lift"): move up 2px and add `0 10px 24px rgba(20,40,107,.12)`, 0.2s ease
 
 **Confirm bar:** once a time is picked, an ink bar slides up from the bottom with "Dr. Maya Patel · Mon, Dec 14 at 9:30 AM" and a white "Confirm booking" pill.
 
-**Booked toast:** replaces the bar. A white card with the Capsule snapping shut and a blue ring, "You're booked", the summary, and an Undo button.
+**Booked toast:** replaces the bar. A white card with the Halfway mark snapping shut and a blue ring, "You're booked", the summary, and an Undo button.
 
-## Logo: the Capsule (placeholder)
-A pill tilted 45°: navy top half (`#14286B`) with a soft white highlight, blue bottom half (`#2F6BFF`). No letters. It is a placeholder until the real logo is designed.
+## Logo: Halfway
+A circle cut top to bottom. The navy left half (`#14286B`) sits higher and the blue right half (`#2F6BFF`) sits lower: the patient and the clinic each coming halfway. No letters. When a booking is confirmed the halves slide shut. Chosen 2026-12-15 (variant 04, "Side by Side"). Also the favicon.
 
-Uses:
-- **Header mark** at 26px. Its halves slide in from above and below on load, and it spins 180° on hover.
-- **Loader** at 44px, spinning half turns ("Finding open times…").
-- **Confirmed** at 40px. The halves snap together and a ring pulses out.
+`<Logo size motion />`. Each motion belongs to one moment. Change a one-shot motion's `key` to replay it.
+
+| Motion | When | Timing | Status |
+| --- | --- | --- | --- |
+| `arrive` | Header mark on page load. Halves slide in from above and below | Once, 0.8s | In use |
+| Rock (`.logo-hover`) | Hovering the header mark. A small nod | 0.45s | In use |
+| `breathe` | Loading. Halves drift apart and back | Loop, 1.1s each way | In use ("Loading doctors…") |
+| `trade` | Loader alternative. Half turns swap navy and blue | Loop, 1.6s | Spare |
+| `pass` | Day changed in the day picker | Once, 0.4s | Ready for Pick a time |
+| `nope` | The picked slot was just taken | Once, 0.5s | Ready for Pick a time |
+| `snap` | Booked toast. Halves meet with an overshoot, a ring pulses out, stays shut | 0.6s snap, 0.9s ring | Ready for the booked toast |
+| `ping` | A reminder is due | Once, 0.8s | Ready for My visits |
+| `open` | Next to "Next open: Today 2:30 PM". The navy half lifts like a lid | Once, 0.6s | Ready for Providers |
 
 ## Motion
 
@@ -79,8 +88,7 @@ Uses:
 | Fade up | Sections rise 18px and fade in on load | 0.7s, `cubic-bezier(.2,.7,.2,1)`, staggered 80ms |
 | Pop | Time slots scale in from 0.6 | 0.45s, staggered 30ms per slot |
 | Bar up | Confirm bar and toast slide up from below | 0.5s, `cubic-bezier(.2,.8,.2,1)` |
-| Capsule spin | Loader | 1.6s loop, `cubic-bezier(.7,0,.3,1)` |
-| Capsule snap + ring | Booking confirmed | 0.6s snap, 0.9s ring |
+| Logo motions | See the Logo table above | |
 
 ## Screens
 
