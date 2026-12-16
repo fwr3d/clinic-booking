@@ -18,7 +18,8 @@ app.get("/api/providers", async (req, res) => {
     const { specialty } = req.query;
     if (typeof specialty === "string" && specialty.trim() !== "") {
       const result = await pool.query("select * from providers where specialty = $1",[specialty.trim()]);
-s    }
+      return res.json(result.rows);
+    }
     
     const result = await pool.query("select * from providers");
     return res.json(result.rows);
