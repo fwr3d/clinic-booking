@@ -46,11 +46,26 @@ app.get("/api/providers/:id/slots", async (req, res) => {
   );
 
     const booked = await pool.query(
-    "SELECT start_time FROM bookings WHERE provider_id = $1 AND start_time::date = $2::date AND status <> 'cancelled'",
+    "SELECT to_char(start_time, 'HH24:MI') AS time FROM bookings WHERE provider_id = $1 AND start_time::date = $2::date AND status <> 'cancelled'",
     [req.params.id, date]
   );
 
-  res.json({ avail: avail.rows, booked: booked.rows }); // temporary
+    const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const toTime = (m: number) =>
+    String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+
+  const length = provider.rows[0].visit_length;
+  const bookedTimes = booked.rows.map((r) => r.time);
+  const slots: string[] = [];
+
+  for (const a of avail.rows) {
+    for (let m = toMin(a.start_time); m + length <= toMin(a.end_time); m += length) {
+      const t = toTime(m);
+      if (!bookedTimes.includes(t)) slots.push(t);
+    }
+  }
+
+  res.json(slots);
 });
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
