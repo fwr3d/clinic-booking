@@ -1,17 +1,11 @@
-:root {
-  --bg: #f6f7f5;
-  --surface: #ffffff;
-  --text: #1c2321;
-  --muted: #5f6b67;
-  --border: #e2e6e3;
-  --accent: #1f6f5c;
-  --accent-soft: #e3f0ec;
-  --error: #b42318;
+@import './tokens.css';
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--text);
+:root {
+  font-family: var(--font);
+  color: var(--ink);
   background: var(--bg);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -23,9 +17,12 @@ body {
 }
 
 .header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 16px 24px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .logo {
@@ -35,34 +32,48 @@ body {
   border-radius: 12px;
 }
 
+.logo:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 40px 80px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.lead {
+  margin: 0 0 32px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 15px;
+}
+
 .status.loading {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 40px 24px;
-}
-
-h1 {
-  margin: 0 0 4px;
-  font-size: 28px;
-}
-
-.lead {
-  margin: 0 0 28px;
-  color: var(--muted);
-}
-
-.status {
-  color: var(--muted);
-}
-
 .status.error {
-  color: var(--error);
+  color: var(--ink);
+  background: var(--disabled-bg);
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  padding: 16px 20px;
 }
 
 .grid {
@@ -70,51 +81,111 @@ h1 {
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
 }
 
 .card {
   display: flex;
-  gap: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  gap: 20px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  animation: fade-up 0.7s var(--ease-out) both;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
 }
 
 .avatar {
   flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   display: grid;
   place-items: center;
 }
 
+.card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .card h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .specialty {
-  margin: 2px 0 8px;
-  color: var(--accent);
+  margin: 2px 0 10px;
+  color: var(--muted);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .bio {
-  margin: 0 0 8px;
-  color: var(--muted);
+  margin: 0 0 14px;
   font-size: 14px;
+  line-height: 1.55;
 }
 
-.length {
-  margin: 0;
+.badge {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--navy-tint);
+  color: var(--navy-ink);
   font-size: 13px;
-  color: var(--muted);
+  font-weight: 600;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 0 20px;
+  }
+  .main {
+    padding: 32px 20px 64px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .card {
+    padding: 20px;
+    gap: 16px;
+  }
+  .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

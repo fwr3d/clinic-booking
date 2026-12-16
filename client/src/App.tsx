@@ -57,14 +57,14 @@ export default function App() {
         )}
 
         <ul className="grid">
-          {providers.map((p) => (
-            <li key={p.id} className="card">
+          {providers.map((p, i) => (
+            <li key={p.id} className="card" style={{ animationDelay: `${i * 80}ms` }}>
               <div className="avatar">{initials(p.name)}</div>
               <div className="card-body">
                 <h2>{p.name}</h2>
                 <p className="specialty">{p.specialty}</p>
                 {p.bio && <p className="bio">{p.bio}</p>}
-                <p className="length">{p.visit_length} min visits</p>
+                <span className="badge">{p.visit_length} min visits</span>
               </div>
             </li>
           ))}
