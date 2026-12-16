@@ -14,8 +14,18 @@ app.get("/api/health", async (_req, res) => {
   }
 });
 app.get("/api/providers", async (req, res) => {
-  const result = await pool.query("select * from providers");
-  res.json(result.rows);
+  try {
+    const { specialty } = req.query;
+    if (typeof specialty === "string" && specialty.trim() !== "") {
+      const result = await pool.query("select * from providers where specialty = $1",[specialty.trim()]);
+s    }
+    
+    const result = await pool.query("select * from providers");
+    return res.json(result.rows);
+  } catch(err) {
+    console.error(err)
+    return res.status(500).json({error: "Internal server error"})
+  }
 });
 app.get("/api/providers/:id", async (req, res) => {
   
@@ -67,6 +77,7 @@ app.get("/api/providers/:id/slots", async (req, res) => {
 
   res.json(slots);
 });
+
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

@@ -26,7 +26,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Express + TypeScript skeleton, `pg` pool, `.env`
 - [x] Seed script with 4 providers and weekly hours
 - [x] `GET /api/providers` and `GET /api/providers/:id`
-- [ ] `GET /api/providers/:id/slots` (input checks, hours and booked times done; slot cutting left)
+- [x] `GET /api/providers/:id/slots`
 - [ ] Filter providers by specialty
 - [ ] `POST /api/bookings`, catching the unique-index error as "slot taken"
 - [ ] My visits: list, cancel, reschedule
