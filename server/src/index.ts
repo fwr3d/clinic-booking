@@ -5,6 +5,36 @@ import { pool } from "./db.js";
 const app = express();
 app.use(express.json());
 
+async function getOpenSlots(providerId: number, date: string){
+  const avail = await pool.query(
+    "SELECT start_time, end_time FROM availability WHERE provider_id = $1 AND day = EXTRACT(DOW FROM $2::date)",
+    [providerId, date]
+  );
+
+  const booked = await pool.query(
+    "SELECT to_char(start_time, 'HH24:MI') AS time FROM bookings WHERE provider_id = $1 AND start_time::date = $2::date AND status <> 'cancelled'",
+    [providerId, date]
+  );
+  const provider = await pool.query(
+    "SELECT visit_length FROM providers WHERE id = $1",
+    [providerId]
+  );
+
+  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const toTime = (m: number) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+
+  const length = provider.rows[0].visit_length;
+  const bookedTimes = booked.rows.map((r) => r.time);
+  const slots: string[] = [];
+
+  for (const a of avail.rows) {
+    for (let m = toMin(a.start_time); m + length <= toMin(a.end_time); m += length) {
+      const t = toTime(m);
+      if (!bookedTimes.includes(t)) slots.push(t);
+    }
+  }
+  return slots;
+}
 app.get("/api/health", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -31,6 +61,7 @@ app.get("/api/providers", async (req, res) => {
 app.get("/api/providers/:id", async (req, res) => {
   
   const result = await pool.query("SELECT * FROM providers WHERE id = $1", [req.params.id]);
+  
   if (result.rows.length === 0) {
     return res.status(404).json({ error: "Provider not found" });
   }
@@ -47,35 +78,11 @@ app.get("/api/providers/:id/slots", async (req, res) => {
     "SELECT visit_length FROM providers WHERE id = $1",
     [req.params.id]
   );
+  
   if (provider.rows.length===0) {
     return res.status(404).json({ error: "Provider not found" });
   }
-
-  const avail = await pool.query(
-    "SELECT start_time, end_time FROM availability WHERE provider_id = $1 AND day = EXTRACT(DOW FROM $2::date)",
-    [req.params.id, date]
-  );
-
-    const booked = await pool.query(
-    "SELECT to_char(start_time, 'HH24:MI') AS time FROM bookings WHERE provider_id = $1 AND start_time::date = $2::date AND status <> 'cancelled'",
-    [req.params.id, date]
-  );
-
-    const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-  const toTime = (m: number) =>
-    String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-
-  const length = provider.rows[0].visit_length;
-  const bookedTimes = booked.rows.map((r) => r.time);
-  const slots: string[] = [];
-
-  for (const a of avail.rows) {
-    for (let m = toMin(a.start_time); m + length <= toMin(a.end_time); m += length) {
-      const t = toTime(m);
-      if (!bookedTimes.includes(t)) slots.push(t);
-    }
-  }
-
+  const slots = await getOpenSlots(Number(req.params.id),date)
   res.json(slots);
 });
 app.post("/api/bookings", async (req, res)=>{
