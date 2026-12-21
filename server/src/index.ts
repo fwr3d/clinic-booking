@@ -96,9 +96,9 @@ app.post("/api/bookings", async (req, res)=>{
   }
   const[date, time] = start_time.split("T")
   const provider = await pool.query(
-  "SELECT visit_length FROM providers WHERE id = $1",
-  [provider_id]
-);
+    "SELECT visit_length FROM providers WHERE id = $1",
+    [provider_id]
+  );
   if (provider.rows.length===0) {
     return res.status(404).json({ error: "Provider not found" });
   }
@@ -106,7 +106,13 @@ app.post("/api/bookings", async (req, res)=>{
   if(!slots.includes(time)){
     return res.status(400).json({error:"time isnt open"})
   }
-  return res.status(201).json({ patient_id, provider_id, start_time})
+  
+  const result = await pool.query(
+      "INSERT INTO BOOKINGS (patient_id, provider_id, start_time) VALUES ($1, $2, $3) RETURNING *",
+      [patient_id, provider_id, start_time] 
+      
+  );
+  return res.status(201).json(result.rows[0])
 });
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
