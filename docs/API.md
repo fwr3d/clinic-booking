@@ -10,7 +10,7 @@ Express + TypeScript, served at `http://localhost:3001`. All responses are JSON.
 | Done | GET | `/api/providers?specialty=` | Lists all providers, or only one specialty (optional, trimmed) |
 | Done | GET | `/api/providers/:id` | One provider, 404 if missing |
 | Done | GET | `/api/providers/:id/slots?date=YYYY-MM-DD` | Open times for that provider on that day |
-| Planned | POST | `/api/bookings` | Book a slot; a clash with the unique index returns "that time was just taken" |
+| In progress | POST | `/api/bookings` | Book a slot; a clash with the unique index returns "that time was just taken" |
 | Planned | GET | `/api/bookings/mine` | The signed-in patient's visits |
 | Planned | PATCH | `/api/bookings/:id/cancel` | Cancel a visit (frees the time) |
 | Planned | PATCH | `/api/bookings/:id/reschedule` | Move a visit to another open time |

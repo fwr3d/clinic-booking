@@ -78,7 +78,16 @@ app.get("/api/providers/:id/slots", async (req, res) => {
 
   res.json(slots);
 });
+app.post("/api/bookings", async (req, res)=>{
+  const patient_id = req.body.patient_id
+  const provider_id = req.body.provider_id
+  const start_time = req.body.start_time
 
+  if (!patient_id || !provider_id || !start_time){
+    return res.status(400).json({error: "invalid patient id, provider id, or start time"})
+  }
+  return res.status(201).json({ patient_id, provider_id, start_time})
+});
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
