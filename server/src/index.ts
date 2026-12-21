@@ -107,12 +107,24 @@ app.post("/api/bookings", async (req, res)=>{
     return res.status(400).json({error:"time isnt open"})
   }
   
-  const result = await pool.query(
+
+  try{
+    const result = await pool.query(
       "INSERT INTO BOOKINGS (patient_id, provider_id, start_time) VALUES ($1, $2, $3) RETURNING *",
       [patient_id, provider_id, start_time] 
-      
-  );
-  return res.status(201).json(result.rows[0])
+    );
+    return res.status(201).json({
+      message: "Booked",
+      booking: result.rows[0]
+    });
+  }
+  catch (err:any) {
+    if(err.code === "23505")
+    {
+      return res.status(409).json({ error: "That time was just taken. Please pick another." })
+    }
+      return res.status(500).json({error:"Internal server error"})
+  }
 });
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {

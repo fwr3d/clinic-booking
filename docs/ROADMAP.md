@@ -28,7 +28,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] `GET /api/providers` and `GET /api/providers/:id`
 - [x] `GET /api/providers/:id/slots`
 - [x] Filter providers by specialty
-- [ ] `POST /api/bookings`, catching the unique-index error as "slot taken"
+- [x] `POST /api/bookings`, catching the unique-index error as "slot taken"
 - [ ] My visits: list, cancel, reschedule
 - [ ] Staff schedule for today and check-in
 - [ ] Demo login, password hashing, role guard
