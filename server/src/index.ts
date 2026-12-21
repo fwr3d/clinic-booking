@@ -19,14 +19,14 @@ async function getOpenSlots(providerId: number, date: string){
     "SELECT visit_length FROM providers WHERE id = $1",
     [providerId]
   );
-
+  
   const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const toTime = (m: number) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 
   const length = provider.rows[0].visit_length;
   const bookedTimes = booked.rows.map((r) => r.time);
   const slots: string[] = [];
-
+  
   for (const a of avail.rows) {
     for (let m = toMin(a.start_time); m + length <= toMin(a.end_time); m += length) {
       const t = toTime(m);
@@ -90,8 +90,21 @@ app.post("/api/bookings", async (req, res)=>{
   const provider_id = req.body.provider_id
   const start_time = req.body.start_time
   const d = new Date(start_time)
+
   if (!Number.isInteger(patient_id) || !Number.isInteger(provider_id) || Number.isNaN(d.getTime())){
     return res.status(400).json({error: "invalid patient id, provider id, or start time"})
+  }
+  const[date, time] = start_time.split("T")
+  const provider = await pool.query(
+  "SELECT visit_length FROM providers WHERE id = $1",
+  [provider_id]
+);
+  if (provider.rows.length===0) {
+    return res.status(404).json({ error: "Provider not found" });
+  }
+  const slots = await getOpenSlots(provider_id,date)
+  if(!slots.includes(time)){
+    return res.status(400).json({error:"time isnt open"})
   }
   return res.status(201).json({ patient_id, provider_id, start_time})
 });
