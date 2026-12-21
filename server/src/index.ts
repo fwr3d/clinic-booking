@@ -82,8 +82,8 @@ app.post("/api/bookings", async (req, res)=>{
   const patient_id = req.body.patient_id
   const provider_id = req.body.provider_id
   const start_time = req.body.start_time
-
-  if (!patient_id || !provider_id || !start_time){
+  const d = new Date(start_time)
+  if (!Number.isInteger(patient_id) || !Number.isInteger(provider_id) || Number.isNaN(d.getTime())){
     return res.status(400).json({error: "invalid patient id, provider id, or start time"})
   }
   return res.status(201).json({ patient_id, provider_id, start_time})
