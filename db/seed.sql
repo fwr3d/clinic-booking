@@ -1,7 +1,8 @@
 -- Sample data for local development.
--- Wipes providers, availability and bookings, then adds fresh rows.
+-- Wipes users, providers, availability and bookings, then adds fresh rows.
+-- The demo users are added in server/src/seed.ts, because their passwords need hashing.
 
-TRUNCATE bookings, availability, providers RESTART IDENTITY CASCADE;
+TRUNCATE bookings, availability, providers, users RESTART IDENTITY CASCADE;
 
 INSERT INTO providers (name, specialty, bio, visit_length) VALUES
   ('Dr. Maya Patel', 'Family Medicine', 'Fifteen years in primary care. Focuses on preventive health.', 30),
