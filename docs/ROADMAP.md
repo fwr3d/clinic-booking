@@ -22,7 +22,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Postgres 19 locally, public repo
 - [x] `db/schema.sql` and `db/seed.sql`
 
-## 3. Backend API (in progress, by Dec 31)
+## 3. Backend API (done)
 - [x] Express + TypeScript skeleton, `pg` pool, `.env`
 - [x] Seed script with 4 providers and weekly hours
 - [x] `GET /api/providers` and `GET /api/providers/:id`
@@ -32,7 +32,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] My visits: list, cancel, reschedule
 - [x] Staff schedule for today and check-in
 - [x] Demo login, password hashing, role guard
-- [ ] Validation, error handling, a few API tests
+- [x] Validation, error handling, a few API tests
 
 ## 4. Frontend (Dec 22 – Jan 12)
 - [x] Vite + React + TypeScript app, providers page wired to the API

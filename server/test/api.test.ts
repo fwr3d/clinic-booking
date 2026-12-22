@@ -20,3 +20,9 @@ test("the same time can't be booked twice", async () => {
   expect(first.status).toBe(201);
   expect(second.status).toBe(400);
 });
+test("no open times on a day off", async () => {
+  const res = await request(app).get("/api/providers/1/slots?date=2027-01-10");
+
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual([]);
+});
