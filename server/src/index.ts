@@ -215,7 +215,7 @@ app.patch("/api/bookings/:id/check-in",requireStaff, async(req,res)=>{
 })
 app.post("/api/auth/login", async(req,res)=>{
   const {email,password} = req.body
-  if(!email||!password){
+  if(!email||!password|| typeof password !== "string"){
     return res.status(400).json({error: "Email and password are required"})
   }
   const result = await pool.query("SELECT id, name, role, password_hash FROM users WHERE email = $1",[email])
