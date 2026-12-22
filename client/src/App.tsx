@@ -16,6 +16,11 @@ export default function App() {
       .finally(() => setChecking(false))
   }, [])
 
+  async function signOut() {
+    const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null)
+    if (res?.ok) setRole(null)
+  }
+
   return (
     <div className="page">
       <header className="header">
@@ -23,7 +28,12 @@ export default function App() {
           <Logo size={28} motion="arrive" />
         </a>
         {role && (
-          <span className="who">{role === 'staff' ? 'Demo Staff' : 'Demo Patient'}</span>
+          <div className="who">
+            <span>{role === 'staff' ? 'Demo Staff' : 'Demo Patient'}</span>
+            <button type="button" className="signout" onClick={signOut}>
+              Sign out
+            </button>
+          </div>
         )}
       </header>
 

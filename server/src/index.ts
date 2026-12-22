@@ -237,6 +237,13 @@ app.get("/api/auth/me", (req, res) => {
   }
   return res.json({ userId: req.session.userId, role: req.session.role })
 })
+app.post("/api/auth/logout", (req, res, next) => {
+  req.session.destroy((err) => {
+    if (err) return next(err)
+    res.clearCookie("connect.sid")
+    res.json({ message: "Signed out" })
+  })
+})
 function requireLogin(req: Request, res: Response, next: NextFunction) {
   if (!req.session.userId) {
     return res.status(401).json({ error: "Please log in" })

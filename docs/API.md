@@ -18,6 +18,7 @@ Express + TypeScript, served at `http://localhost:3001`. All responses are JSON.
 | Done | PATCH | `/api/bookings/:id/check-in` | Staff: mark a patient checked in |
 | Done | POST | `/api/auth/login` | Sign in (passwords hashed with bcryptjs) |
 | Done | GET | `/api/auth/me` | Who is logged in (401 if nobody) |
+| Done | POST | `/api/auth/logout` | Sign out (ends the session) |
 
 ## Errors
 

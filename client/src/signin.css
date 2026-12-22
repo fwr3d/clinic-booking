@@ -1,8 +1,33 @@
 .who {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
+}
+
+.signout {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.signout:hover {
+  border-color: var(--navy);
+}
+
+.signout:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .signin {
