@@ -126,6 +126,17 @@ app.post("/api/bookings", async (req, res)=>{
       return res.status(500).json({error:"Internal server error"})
   }
 });
+app.get("/api/bookings/mine", async (req,res)=>{
+  const patientId = Number(req.query.patient_id) 
+  if(!Number.isInteger(patientId)){
+    return res.status(400).json({ error: "patient_id must be a whole number" })
+  }
+  const result = await pool.query(
+      "SELECT bookings.id, bookings.start_time, bookings.status, providers.name FROM bookings JOIN providers ON bookings.provider_id = providers.id WHERE bookings.patient_id = $1 ORDER BY bookings.start_time",
+      [patientId]
+    )
+    return res.json(result.rows)
+})
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
