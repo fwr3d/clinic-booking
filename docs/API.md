@@ -12,8 +12,8 @@ Express + TypeScript, served at `http://localhost:3001`. All responses are JSON.
 | Done | GET | `/api/providers/:id/slots?date=YYYY-MM-DD` | Open times for that provider on that day |
 | Done | POST | `/api/bookings` | Book a slot; a clash with the unique index returns "that time was just taken" |
 | Done | GET | `/api/bookings/mine` | Your own visits with the doctor's name, soonest first (login required) |
-| Done | PATCH | `/api/bookings/:id/cancel` | Cancel a visit (frees the time) |
-| Done | PATCH | `/api/bookings/:id/reschedule` | Move a visit to another open time |
+| Done | PATCH | `/api/bookings/:id/cancel` | Cancel your own visit (frees the time) |
+| Done | PATCH | `/api/bookings/:id/reschedule` | Move your own visit to another open time |
 | Done | GET | `/api/schedule/today` | Staff: every provider's visits today |
 | Done | PATCH | `/api/bookings/:id/check-in` | Staff: mark a patient checked in |
 | Done | POST | `/api/auth/login` | Sign in (passwords hashed with bcryptjs) |

@@ -31,7 +31,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] `POST /api/bookings`, catching the unique-index error as "slot taken"
 - [x] My visits: list, cancel, reschedule
 - [x] Staff schedule for today and check-in
-- [ ] Demo login, password hashing, role guard
+- [x] Demo login, password hashing, role guard
 - [ ] Validation, error handling, a few API tests
 
 ## 4. Frontend (Dec 22 – Jan 12)

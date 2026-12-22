@@ -49,11 +49,11 @@ app.get("/api/providers", async (req, res) => {
   try {
     const { specialty } = req.query;
     if (typeof specialty === "string" && specialty.trim() !== "") {
-      const result = await pool.query("select * from providers where specialty = $1",[specialty.trim()]);
+      const result = await pool.query("SELECT * FROM providers WHERE specialty = $1",[specialty.trim()]);
       return res.json(result.rows);
     }
     
-    const result = await pool.query("select * from providers");
+    const result = await pool.query("SELECT * FROM providers");
     return res.json(result.rows);
   } catch(err) {
     console.error(err)
@@ -136,13 +136,13 @@ app.get("/api/bookings/mine",requireLogin, async (req,res)=>{
     )
     return res.json(result.rows)
 })
-app.patch("/api/bookings/:id/cancel", async (req,res)=>{
+app.patch("/api/bookings/:id/cancel",requireLogin, async (req,res)=>{
   const id = Number(req.params.id)
   if(!Number.isInteger(id)){
     return res.status(400).json({error: "id is not an integer"})
   }
   const bookings = await pool.query(
-    "SELECT bookings.id FROM bookings WHERE bookings.id = $1", [id] 
+    "SELECT bookings.id FROM bookings WHERE bookings.id = $1 AND bookings.patient_id = $2", [id, req.session.userId]
   )
   if(bookings.rows.length === 0){
     return res.status(404).json({error: "id not found"})
@@ -153,7 +153,7 @@ app.patch("/api/bookings/:id/cancel", async (req,res)=>{
   return res.json(result.rows[0])
   
 })
-app.patch("/api/bookings/:id/reschedule", async(req,res)=>{
+app.patch("/api/bookings/:id/reschedule",requireLogin, async(req,res)=>{
   const id = Number(req.params.id)
   const start_time = req.body.start_time
   const d = new Date(start_time)
@@ -161,7 +161,7 @@ app.patch("/api/bookings/:id/reschedule", async(req,res)=>{
     return res.status(400).json({error:"id or start_time is invalid"})
   }
   const result = await pool.query(
-    "SELECT bookings.provider_id FROM bookings WHERE bookings.id = $1", [id]
+    "SELECT bookings.provider_id FROM bookings WHERE bookings.id = $1 AND bookings.patient_id = $2", [id,req.session.userId]
   )
   if(result.rows.length === 0){
     return res.status(404).json({error: "booking does not exist"})
@@ -187,7 +187,7 @@ catch(err:any){
 
 }
 })
-app.get("/api/schedule/today", async(req,res)=>{
+app.get("/api/schedule/today",requireStaff, async(req,res)=>{
   const result = await pool.query(
     `SELECT bookings.id, bookings.start_time, bookings.status, providers.name
     AS provider_name, users.name AS patient_name FROM bookings
@@ -198,7 +198,7 @@ app.get("/api/schedule/today", async(req,res)=>{
   )
   return res.json(result.rows)
 })
-app.patch("/api/bookings/:id/check-in", async(req,res)=>{
+app.patch("/api/bookings/:id/check-in",requireStaff, async(req,res)=>{
   const id = Number(req.params.id)
   if(!Number.isInteger(id)){
     return res.status(400).json({error: "Booking id must be a whole number"})
@@ -240,6 +240,16 @@ app.get("/api/auth/me", (req, res) => {
 function requireLogin(req: Request, res: Response, next: NextFunction) {
   if (!req.session.userId) {
     return res.status(401).json({ error: "Please log in" })
+  }
+  next()
+}
+function requireStaff(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Please log in" })
+  }
+  if(req.session.role !== "staff"){
+    return res.status(403).json({error: "Staff only"})
+
   }
   next()
 }
