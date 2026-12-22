@@ -30,7 +30,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Filter providers by specialty
 - [x] `POST /api/bookings`, catching the unique-index error as "slot taken"
 - [x] My visits: list, cancel, reschedule
-- [ ] Staff schedule for today and check-in
+- [x] Staff schedule for today and check-in
 - [ ] Demo login, password hashing, role guard
 - [ ] Validation, error handling, a few API tests
 

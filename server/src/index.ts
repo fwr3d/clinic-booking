@@ -200,6 +200,21 @@ app.get("/api/schedule/today", async(req,res)=>{
   )
   return res.json(result.rows)
 })
+app.patch("/api/bookings/:id/check-in", async(req,res)=>{
+  const id = Number(req.params.id)
+  if(!Number.isInteger(id)){
+    return res.status(400).json({error: "Booking id must be a whole number"})
+  }
+  const result = await pool.query("SELECT bookings.id, bookings.status FROM bookings WHERE bookings.id = $1", [id])
+  if (result.rows.length === 0){
+    return res.status(404).json({error: "Booking not found"})
+  }
+  if(result.rows[0].status!== "booked"){
+    return res.status(409).json({ error: "Only booked visits can be checked in" })
+  }
+  const updated = await pool.query("UPDATE bookings SET status = 'checked_in' WHERE bookings.id = $1 RETURNING *", [id])
+  return res.json(updated.rows[0])
+})
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
