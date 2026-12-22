@@ -32,7 +32,8 @@ async function getOpenSlots(providerId: number, date: string){
   for (const a of avail.rows) {
     for (let m = toMin(a.start_time); m + length <= toMin(a.end_time); m += length) {
       const t = toTime(m);
-      if (!bookedTimes.includes(t)) slots.push(t);
+      const slotTime = new Date(`${date}T${t}`)
+      if (!bookedTimes.includes(t) && slotTime > new Date()) slots.push(t);
     }
   }
   return slots;
