@@ -14,7 +14,7 @@ Express + TypeScript, served at `http://localhost:3001`. All responses are JSON.
 | Done | GET | `/api/bookings/mine?patient_id=` | One patient's visits with the doctor's name, soonest first (patient comes from login later) |
 | Done | PATCH | `/api/bookings/:id/cancel` | Cancel a visit (frees the time) |
 | Done | PATCH | `/api/bookings/:id/reschedule` | Move a visit to another open time |
-| Planned | GET | `/api/schedule/today` | Staff: every provider's visits today |
+| Done | GET | `/api/schedule/today` | Staff: every provider's visits today |
 | Planned | PATCH | `/api/bookings/:id/check-in` | Staff: mark a patient checked in |
 | Planned | POST | `/api/auth/login` | Sign in (passwords hashed with bcryptjs) |
 

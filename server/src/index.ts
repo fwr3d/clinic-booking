@@ -189,6 +189,17 @@ catch(err:any){
 
 }
 })
+app.get("/api/schedule/today", async(req,res)=>{
+  const result = await pool.query(
+    `SELECT bookings.id, bookings.start_time, bookings.status, providers.name
+    AS provider_name, users.name AS patient_name FROM bookings
+    JOIN providers on bookings.provider_id = providers.id JOIN users on bookings.patient_id = users.id
+    WHERE bookings.start_time::date = CURRENT_DATE
+    AND bookings.status <> 'cancelled'
+    ORDER BY bookings.start_time`
+  )
+  return res.json(result.rows)
+})
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
