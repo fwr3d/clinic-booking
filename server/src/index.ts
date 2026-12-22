@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Request, type Response, type NextFunction } from "express";
 import "dotenv/config";
 import { pool } from "./db.js";
 import { sessions } from "./session.js";
@@ -87,14 +87,14 @@ app.get("/api/providers/:id/slots", async (req, res) => {
   const slots = await getOpenSlots(Number(req.params.id),date)
   res.json(slots);
 });
-app.post("/api/bookings", async (req, res)=>{
-  const patient_id = req.body.patient_id
+app.post("/api/bookings",requireLogin, async (req, res)=>{
+  const patient_id = req.session.userId
   const provider_id = req.body.provider_id
   const start_time = req.body.start_time
   const d = new Date(start_time)
 
   if (!Number.isInteger(patient_id) || !Number.isInteger(provider_id) || Number.isNaN(d.getTime())){
-    return res.status(400).json({error: "invalid patient id, provider id, or start time"})
+    return res.status(400).json({error: "Invalid provider id or start time"})
   }
   const[date, time] = start_time.split("T")
   const provider = await pool.query(
@@ -128,11 +128,8 @@ app.post("/api/bookings", async (req, res)=>{
       return res.status(500).json({error:"Internal server error"})
   }
 });
-app.get("/api/bookings/mine", async (req,res)=>{
-  const patientId = Number(req.query.patient_id) 
-  if(!Number.isInteger(patientId)){
-    return res.status(400).json({ error: "patient_id must be a whole number" })
-  }
+app.get("/api/bookings/mine",requireLogin, async (req,res)=>{
+  const patientId = req.session.userId
   const result = await pool.query(
       "SELECT bookings.id, bookings.start_time, bookings.status, providers.name FROM bookings JOIN providers ON bookings.provider_id = providers.id WHERE bookings.patient_id = $1 ORDER BY bookings.start_time",
       [patientId]
@@ -240,6 +237,12 @@ app.get("/api/auth/me", (req, res) => {
   }
   return res.json({ userId: req.session.userId, role: req.session.role })
 })
+function requireLogin(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Please log in" })
+  }
+  next()
+}
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
