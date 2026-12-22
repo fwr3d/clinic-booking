@@ -1,10 +1,11 @@
 import express from "express";
 import "dotenv/config";
 import { pool } from "./db.js";
-import { start } from "node:repl";
+import { sessions } from "./session.js";
 import bcrypt from "bcryptjs";
 const app = express();
 app.use(express.json());
+app.use(sessions);
 
 async function getOpenSlots(providerId: number, date: string){
   const avail = await pool.query(
