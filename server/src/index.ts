@@ -253,6 +253,10 @@ function requireStaff(req: Request, res: Response, next: NextFunction) {
   }
   next()
 }
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  console.error(err)
+  res.status(500).json({ error: "Something went wrong. Please try again." })
+})
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
