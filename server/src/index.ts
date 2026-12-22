@@ -230,7 +230,15 @@ app.post("/api/auth/login", async(req,res)=>{
   if(!match){
     return res.status(401).json({error: "Wrong email or password"})
   }
+  req.session.userId = user.id
+  req.session.role = user.role
   return res.json({id:user.id,name:user.name,role:user.role})
+})
+app.get("/api/auth/me", (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Please log in" })
+  }
+  return res.json({ userId: req.session.userId, role: req.session.role })
 })
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
