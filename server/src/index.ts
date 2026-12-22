@@ -137,6 +137,23 @@ app.get("/api/bookings/mine", async (req,res)=>{
     )
     return res.json(result.rows)
 })
+app.patch("/api/bookings/:id/cancel", async (req,res)=>{
+  const id = Number(req.params.id)
+  if(!Number.isInteger(id)){
+    return res.status(400).json({error: "id is not an integer"})
+  }
+  const bookings = await pool.query(
+    "SELECT bookings.id FROM bookings WHERE bookings.id = $1", [id] 
+  )
+  if(bookings.rows.length === 0){
+    return res.status(404).json({error: "id not found"})
+  }
+    const result = await pool.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *",
+    [id]
+  )
+  return res.json(result.rows[0])
+  
+})
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
