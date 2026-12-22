@@ -1,6 +1,7 @@
 import express from "express";
 import "dotenv/config";
 import { pool } from "./db.js";
+import { start } from "node:repl";
 
 const app = express();
 app.use(express.json());
@@ -153,6 +154,40 @@ app.patch("/api/bookings/:id/cancel", async (req,res)=>{
   )
   return res.json(result.rows[0])
   
+})
+app.patch("/api/bookings/:id/reschedule", async(req,res)=>{
+  const id = Number(req.params.id)
+  const start_time = req.body.start_time
+  const d = new Date(start_time)
+  if(!Number.isInteger(id)||Number.isNaN(d.getTime())){
+    return res.status(400).json({error:"id or start_time is invalid"})
+  }
+  const result = await pool.query(
+    "SELECT bookings.provider_id FROM bookings WHERE bookings.id = $1", [id]
+  )
+  if(result.rows.length === 0){
+    return res.status(404).json({error: "booking does not exist"})
+  }
+  const [nD, nT] = start_time.split("T")
+  const slots = await getOpenSlots(result.rows[0].provider_id, nD)
+  if(!slots.includes(nT)){
+    return res.status(400).json({error: "That time isn't open. Please pick another."})
+  }
+  try{
+  const moved = await pool.query("UPDATE bookings SET start_time = $1 WHERE id = $2 RETURNING *",
+    [start_time,id]
+  )
+  return res.json(moved.rows[0])
+}
+catch(err:any){
+  console.error(err)
+    if(err.code==="23505"){
+      return res.status(409).json({error: "time was just taken"})
+    }
+    return res.status(500).json({error: "Internal server error"})
+  
+
+}
 })
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
