@@ -2,7 +2,7 @@ import express from "express";
 import "dotenv/config";
 import { pool } from "./db.js";
 import { start } from "node:repl";
-
+import bcrypt from "bcryptjs";
 const app = express();
 app.use(express.json());
 
@@ -214,6 +214,22 @@ app.patch("/api/bookings/:id/check-in", async(req,res)=>{
   }
   const updated = await pool.query("UPDATE bookings SET status = 'checked_in' WHERE bookings.id = $1 RETURNING *", [id])
   return res.json(updated.rows[0])
+})
+app.post("/api/auth/login", async(req,res)=>{
+  const {email,password} = req.body
+  if(!email||!password){
+    return res.status(400).json({error: "Email and password are required"})
+  }
+  const result = await pool.query("SELECT id, name, role, password_hash FROM users WHERE email = $1",[email])
+  if(result.rows.length===0){
+    return res.status(401).json({error: "Wrong email or password"})
+  }
+  const user = result.rows[0]
+  const match = await bcrypt.compare(password,user.password_hash)
+  if(!match){
+    return res.status(401).json({error: "Wrong email or password"})
+  }
+  return res.json({id:user.id,name:user.name,role:user.role})
 })
 const port = Number(process.env.PORT) || 3001;
 app.listen(port, () => {
