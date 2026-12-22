@@ -3,7 +3,7 @@ import "dotenv/config";
 import { pool } from "./db.js";
 import { sessions } from "./session.js";
 import bcrypt from "bcryptjs";
-const app = express();
+export const app = express();
 app.use(express.json());
 app.use(sessions);
 
@@ -257,7 +257,3 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error(err)
   res.status(500).json({ error: "Something went wrong. Please try again." })
 })
-const port = Number(process.env.PORT) || 3001;
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
-});

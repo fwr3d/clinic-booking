@@ -9,4 +9,5 @@ await pool.query(
     VALUES ('Demo Patient', 'patient@demo.com', $1, 'patient'),
     ('Demo Staff','staff@demo.com',$1,'staff')`, [hash])
 console.log("Seed data loaded.");
+
 await pool.end();

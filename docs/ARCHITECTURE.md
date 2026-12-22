@@ -19,6 +19,8 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 | `client/src/App.tsx` | Current page: the providers list |
 | `client/src/tokens.css` | Design tokens (colors, radii, motion) |
 | `server/src/index.ts` | Express app and all routes |
+| `server/src/server.ts` | Starts the server (kept apart so tests can load the app without it) |
+| `server/test/` | API tests, run against their own `clinic_test` database |
 | `server/src/db.ts` | The `pg` connection pool, configured from `DATABASE_URL` |
 | `server/src/seed.ts` | Loads `db/seed.sql` (`npm.cmd run seed`) |
 | `server/.env` | `PORT` and `DATABASE_URL`. Gitignored; copy from `.env.example` |
