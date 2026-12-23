@@ -73,4 +73,4 @@ CREATE UNIQUE INDEX one_booking_per_slot
 
 ## What the API enforces
 
-Foreign keys only prove a user exists. The API makes sure `patient_id` is a patient and `checked_in_by` is staff, and lowercases emails at sign-up (UNIQUE is case-sensitive).
+Foreign keys only prove a user exists. The API takes `patient_id` and `checked_in_by` from the session, never from the request, and only staff can check a patient in.

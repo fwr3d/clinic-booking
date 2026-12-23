@@ -36,7 +36,7 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 | `db/seed.sql` | 4 providers and their weekly hours. Wipes bookings |
 | `docs/` | These docs |
 
-## A booking, end to end (planned)
+## A booking, end to end
 
 1. The patient picks a time and clicks **Confirm booking**.
 2. React sends `POST /api/bookings` with the provider and start time.
@@ -51,7 +51,7 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 ## Security basics
 - **Parameterized queries everywhere** (`$1`, `$2`), so user input is always data, never SQL.
 - **Secrets stay in `server/.env`**, which is gitignored.
-- **Passwords are stored only as hashes** (bcryptjs, planned).
+- **Passwords are stored only as hashes** (bcryptjs).
 - **Roles are checked in the API**, not just hidden in the UI: a patient calling a staff route gets 403.
 
 ## Running locally

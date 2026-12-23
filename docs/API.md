@@ -25,9 +25,11 @@ Express + TypeScript, served at `http://localhost:3001`. All responses are JSON.
 | Code | When | Body |
 | --- | --- | --- |
 | 400 | Bad input, e.g. a missing or malformed date | `{ "error": "date must be YYYY-MM-DD" }` |
+| 401 | Not signed in, or wrong email or password | `{ "error": "Please log in" }` |
 | 403 | Signed in but not allowed (e.g. a patient on a staff page) | `{ "error": "..." }` |
 | 404 | The thing doesn't exist | `{ "error": "Provider not found" }` |
-| 409 | Slot already taken | `{ "error": "..." }` |
+| 409 | Slot already taken, or the visit is no longer `booked` | `{ "error": "..." }` |
+| 500 | Something unexpected broke; details go to the server log only | `{ "error": "Something went wrong. Please try again." }` |
 
 ## Open slots
 
