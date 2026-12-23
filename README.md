@@ -54,41 +54,7 @@ Highlights:
 
 ### Database
 
-```mermaid
-erDiagram
-  users ||--o{ bookings : "books"
-  users |o--o{ bookings : "checks in"
-  providers ||--o{ bookings : "sees"
-  providers ||--o{ availability : "works"
-  users {
-    int id PK
-    text name
-    text email UK
-    text password_hash
-    text role "patient or staff"
-  }
-  providers {
-    int id PK
-    text name
-    text specialty
-    int visit_length "minutes"
-  }
-  availability {
-    int id PK
-    int provider_id FK
-    int day "0 = Sunday"
-    time start_time
-    time end_time
-  }
-  bookings {
-    int id PK
-    int patient_id FK
-    int provider_id FK
-    timestamptz start_time
-    text status "booked, cancelled, checked_in"
-    int checked_in_by FK
-  }
-```
+![Four tables: users, bookings, providers and availability](docs/screenshots/database.svg)
 
 More detail: [architecture](docs/ARCHITECTURE.md) · [design](docs/DESIGN.md) · [database](docs/DATABASE.md) · [API](docs/API.md) · [decisions](docs/DECISIONS.md) · [roadmap](docs/ROADMAP.md)
 
