@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './signin.css';
+@import './booking.css';
 
 :root {
   font-family: var(--font);
@@ -88,7 +89,8 @@ h1 {
 
 .card {
   display: flex;
-  gap: 20px;
+  flex-direction: column;
+  gap: 16px;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
@@ -116,10 +118,29 @@ h1 {
   place-items: center;
 }
 
-.card-body {
-  min-width: 0;
+.card-top {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.card .avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  font-size: 22px;
+}
+
+.card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.card-bottom .button {
+  margin-left: auto;
 }
 
 .card h2 {
@@ -130,21 +151,19 @@ h1 {
 }
 
 .specialty {
-  margin: 2px 0 10px;
+  margin: 2px 0 0;
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
 }
 
 .bio {
-  margin: 0 0 14px;
-  font-size: 14px;
-  line-height: 1.55;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .badge {
-  align-self: flex-start;
-  margin-top: auto;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
   background: var(--navy-tint);

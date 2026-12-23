@@ -58,7 +58,7 @@ Hover ("lift"): move up 2px and add `0 10px 24px rgba(20,40,107,.12)`, 0.2s ease
 - Selected: navy background, white text.
 - Taken: `--disabled-bg`, `--disabled-ink`, dashed border, struck-through text, not clickable.
 
-**Day picker:** a row of 5 equal buttons showing weekday, date number and how many times are open. Selected = navy.
+**Day picker:** a row of 6 equal buttons (Monday to Saturday) showing weekday, date number and how many times are open. Selected = navy.
 
 **Confirm bar:** once a time is picked, an ink bar slides up from the bottom with "Dr. Maya Patel · Mon, Dec 14 at 9:30 AM" and a white "Confirm booking" pill.
 

@@ -18,7 +18,9 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 | `client/` | React + TypeScript app (Vite) |
 | `client/src/App.tsx` | Asks who is signed in, then shows the right screen |
 | `client/src/SignIn.tsx` | Demo login buttons |
-| `client/src/Providers.tsx` | The doctors list |
+| `client/src/Providers.tsx` | The doctors list, with filters and next open time |
+| `client/src/PickTime.tsx` | Pick a day and time, confirm, undo |
+| `client/src/slots.ts` | Date helpers and loading open times |
 | `client/src/tokens.css` | Design tokens (colors, radii, motion) |
 | `server/src/index.ts` | Express app and all routes |
 | `server/src/server.ts` | Starts the server (kept apart so tests can load the app without it) |

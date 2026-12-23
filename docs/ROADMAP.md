@@ -38,8 +38,8 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Vite + React + TypeScript app, providers page wired to the API
 - [x] Restyle to the approved design (navy, Geist, Halfway logo, no name)
 - [x] Login screen with demo patient and staff buttons
-- [ ] Provider cards with filters
-- [ ] Booking flow: day, open time, confirm
+- [x] Provider cards with filters
+- [x] Booking flow: day, open time, confirm
 - [ ] My visits: cancel and reschedule
 - [ ] Staff schedule with check-in
 - [ ] Loading, empty and error states; mobile pass

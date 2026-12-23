@@ -1,9 +1,26 @@
 import { useEffect, useState } from 'react'
 import Logo from './Logo.tsx'
+import PickTime from './PickTime.tsx'
 import Providers from './Providers.tsx'
 import SignIn, { type Role } from './SignIn.tsx'
 
+// The page lives in the address after the #, so refresh and the Back button work.
+function useHash() {
+  const [hash, setHash] = useState(window.location.hash)
+  useEffect(() => {
+    const update = () => {
+      setHash(window.location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+  return hash
+}
+
 export default function App() {
+  const hash = useHash()
+  const doctorId = Number(hash.match(/^#\/doctors\/(\d+)$/)?.[1])
   const [role, setRole] = useState<Role | null>(null)
   const [checking, setChecking] = useState(true)
 
@@ -18,7 +35,9 @@ export default function App() {
 
   async function signOut() {
     const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null)
-    if (res?.ok) setRole(null)
+    if (!res?.ok) return
+    setRole(null)
+    window.location.hash = '#/'
   }
 
   return (
@@ -51,6 +70,8 @@ export default function App() {
           <h1>Today's schedule</h1>
           <p className="lead">You're signed in as staff. The schedule page is coming next.</p>
         </main>
+      ) : doctorId ? (
+        <PickTime key={doctorId} providerId={doctorId} onSignedOut={() => setRole(null)} />
       ) : (
         <Providers />
       )}
