@@ -171,7 +171,7 @@ app.patch("/api/bookings/:id/reschedule",requireLogin, async(req,res)=>{
     return res.status(404).json({error: "Booking not found"})
   }
   if(result.rows[0].status !== "booked"){
-  return res.status(409).json({error: "Only booked visits can be cancelled"})
+  return res.status(409).json({error: "Only booked visits can be moved"})
 }
   const [nD, nT] = start_time.split("T")
   const slots = await getOpenSlots(result.rows[0].provider_id, nD)
@@ -217,7 +217,7 @@ app.patch("/api/bookings/:id/check-in",requireStaff, async(req,res)=>{
   if(result.rows[0].status!== "booked"){
     return res.status(409).json({ error: "Only booked visits can be checked in" })
   }
-  const updated = await pool.query("UPDATE bookings SET status = 'checked_in' WHERE bookings.id = $1 RETURNING *", [id])
+  const updated = await pool.query("UPDATE bookings SET status = 'checked_in', checked_in_by = $2 WHERE bookings.id = $1 RETURNING *", [id,req.session.userId])
   return res.json(updated.rows[0])
 })
 app.post("/api/auth/login", async(req,res)=>{
