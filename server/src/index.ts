@@ -107,7 +107,7 @@ app.post("/api/bookings",requireLogin, async (req, res)=>{
   }
   const slots = await getOpenSlots(provider_id,date)
   if(!slots.includes(time)){
-    return res.status(400).json({error:"time isnt open"})
+    return res.status(400).json({error:"That time isn't open. Please pick another."})
   }
   
 
@@ -140,13 +140,16 @@ app.get("/api/bookings/mine",requireLogin, async (req,res)=>{
 app.patch("/api/bookings/:id/cancel",requireLogin, async (req,res)=>{
   const id = Number(req.params.id)
   if(!Number.isInteger(id)){
-    return res.status(400).json({error: "id is not an integer"})
+    return res.status(400).json({error: "Booking id must be a whole number"})
   }
   const bookings = await pool.query(
-    "SELECT bookings.id FROM bookings WHERE bookings.id = $1 AND bookings.patient_id = $2", [id, req.session.userId]
+    "SELECT bookings.id, bookings.status FROM bookings WHERE bookings.id = $1 AND bookings.patient_id = $2", [id, req.session.userId]
   )
   if(bookings.rows.length === 0){
-    return res.status(404).json({error: "id not found"})
+    return res.status(404).json({error: "Booking not found"})
+  }
+  if(bookings.rows[0].status !== "booked"){
+  return res.status(409).json({error: "Only booked visits can be cancelled"})
   }
     const result = await pool.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *",
     [id]
@@ -159,14 +162,17 @@ app.patch("/api/bookings/:id/reschedule",requireLogin, async(req,res)=>{
   const start_time = req.body.start_time
   const d = new Date(start_time)
   if(!Number.isInteger(id)||Number.isNaN(d.getTime())){
-    return res.status(400).json({error:"id or start_time is invalid"})
+    return res.status(400).json({error:"Invalid booking id or start time"})
   }
   const result = await pool.query(
-    "SELECT bookings.provider_id FROM bookings WHERE bookings.id = $1 AND bookings.patient_id = $2", [id,req.session.userId]
+    "SELECT bookings.provider_id, bookings.status FROM bookings WHERE bookings.id = $1 AND bookings.patient_id = $2", [id,req.session.userId]
   )
   if(result.rows.length === 0){
-    return res.status(404).json({error: "booking does not exist"})
+    return res.status(404).json({error: "Booking not found"})
   }
+  if(result.rows[0].status !== "booked"){
+  return res.status(409).json({error: "Only booked visits can be cancelled"})
+}
   const [nD, nT] = start_time.split("T")
   const slots = await getOpenSlots(result.rows[0].provider_id, nD)
   if(!slots.includes(nT)){
@@ -181,7 +187,7 @@ app.patch("/api/bookings/:id/reschedule",requireLogin, async(req,res)=>{
 catch(err:any){
   console.error(err)
     if(err.code==="23505"){
-      return res.status(409).json({error: "time was just taken"})
+      return res.status(409).json({error: "That time was just taken. Please pick another."})
     }
     return res.status(500).json({error: "Internal server error"})
   
