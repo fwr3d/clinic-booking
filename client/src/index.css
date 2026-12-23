@@ -2,6 +2,7 @@
 @import './signin.css';
 @import './booking.css';
 @import './visits.css';
+@import './schedule.css';
 
 :root {
   font-family: var(--font);

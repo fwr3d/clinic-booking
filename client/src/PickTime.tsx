@@ -18,6 +18,7 @@ type Bar =
   | { kind: 'none' }
   | { kind: 'taken'; time: string }
   | { kind: 'booked'; id: number; summary: string }
+  | { kind: 'moved'; summary: string }
   | { kind: 'error'; text: string }
 
 const WEEKS_AHEAD = 8
@@ -33,9 +34,10 @@ function loadWeek(providerId: number, week: number): Promise<Day[]> {
   )
 }
 
-type Props = { providerId: number; onSignedOut: () => void }
+// With a moveId, picking a time moves that visit instead of booking a new one.
+type Props = { providerId: number; moveId?: number; onSignedOut: () => void }
 
-export default function PickTime({ providerId, onSignedOut }: Props) {
+export default function PickTime({ providerId, moveId, onSignedOut }: Props) {
   const [provider, setProvider] = useState<Provider | null>(null)
   const [week, setWeek] = useState(0)
   const [days, setDays] = useState<Day[]>([])
@@ -93,29 +95,28 @@ export default function PickTime({ providerId, onSignedOut }: Props) {
 
   async function confirm() {
     setBusy(true)
+    const start_time = `${toDateText(day.date)}T${time}`
     try {
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
+      const res = await fetch(moveId ? `/api/bookings/${moveId}/reschedule` : '/api/bookings', {
+        method: moveId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          provider_id: providerId,
-          start_time: `${toDateText(day.date)}T${time}`,
-        }),
+        body: JSON.stringify(moveId ? { start_time } : { provider_id: providerId, start_time }),
       })
       if (res.status === 401) return onSignedOut()
-      if (res.status === 409 || res.status === 400) {
+      const data = await res.json()
+      if (res.ok) {
+        setBar(moveId ? { kind: 'moved', summary } : { kind: 'booked', id: data.booking.id, summary })
+      } else if (data.error?.includes('pick another')) {
         // Someone else got it first: 409 in the same moment, 400 a little earlier.
         setBar({ kind: 'taken', time: toClock(time) })
-      } else if (res.ok) {
-        const { booking } = await res.json()
-        setBar({ kind: 'booked', id: booking.id, summary })
       } else {
-        throw new Error()
+        // For example, the visit was already cancelled.
+        setBar({ kind: 'error', text: data.error ?? 'Could not save that time. Please try again.' })
       }
       setTime('')
       await refresh()
     } catch {
-      setBar({ kind: 'error', text: 'Could not book that time. Please try again.' })
+      setBar({ kind: 'error', text: 'Could not save that time. Please try again.' })
     } finally {
       setBusy(false)
     }
@@ -137,11 +138,11 @@ export default function PickTime({ providerId, onSignedOut }: Props) {
   }
 
   const back = (
-    <a href="#/" className="back">
+    <a href={moveId ? '#/visits' : '#/'} className="back">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d="M15 6l-6 6 6 6" />
       </svg>
-      All doctors
+      {moveId ? 'My visits' : 'All doctors'}
     </a>
   )
 
@@ -184,7 +185,9 @@ export default function PickTime({ providerId, onSignedOut }: Props) {
         <div>
           <h1>{provider.name}</h1>
           <p className="lead">
-            {provider.specialty} · {provider.visit_length} min visits
+            {moveId
+              ? 'Pick a new time for your visit. You keep the old one until you confirm.'
+              : `${provider.specialty} · ${provider.visit_length} min visits`}
           </p>
         </div>
       </section>
@@ -251,14 +254,14 @@ export default function PickTime({ providerId, onSignedOut }: Props) {
       {time && bar.kind !== 'error' ? (
         <div className="bar dark">
           <div className="bar-text">
-            <span>Your visit</span>
+            <span>{moveId ? 'New time' : 'Your visit'}</span>
             <b>{summary}</b>
           </div>
           <button type="button" className="button ghost" disabled={busy} onClick={() => setTime('')}>
             Change
           </button>
           <button type="button" className="button light" disabled={busy} onClick={confirm}>
-            {busy ? 'Booking…' : 'Confirm booking'}
+            {busy ? 'Saving…' : moveId ? 'Move visit' : 'Confirm booking'}
           </button>
         </div>
       ) : bar.kind === 'booked' ? (
@@ -271,6 +274,17 @@ export default function PickTime({ providerId, onSignedOut }: Props) {
           <button type="button" className="button" disabled={busy} onClick={() => undo(bar.id)}>
             Undo
           </button>
+          <a href="#/visits" className="button dark">
+            My visits
+          </a>
+        </div>
+      ) : bar.kind === 'moved' ? (
+        <div className="bar" role="status">
+          <Logo size={44} motion="snap" />
+          <div className="bar-text">
+            <b>Your visit was moved</b>
+            <span>{bar.summary}</span>
+          </div>
           <a href="#/visits" className="button dark">
             My visits
           </a>

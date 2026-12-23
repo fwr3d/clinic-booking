@@ -41,7 +41,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Provider cards with filters
 - [x] Booking flow: day, open time, confirm
 - [ ] My visits: cancel and reschedule
-- [ ] Staff schedule with check-in
+- [x] Staff schedule with check-in
 - [ ] Loading, empty and error states; mobile pass
 
 ## 5. Ship it (Jan 13 – 24)

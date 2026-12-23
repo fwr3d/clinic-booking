@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Logo from './Logo.tsx'
 import PickTime from './PickTime.tsx'
 import Providers from './Providers.tsx'
+import Schedule from './Schedule.tsx'
 import SignIn, { type Role } from './SignIn.tsx'
 import Visits from './Visits.tsx'
 
@@ -21,7 +22,8 @@ function useHash() {
 
 export default function App() {
   const hash = useHash()
-  const doctorId = Number(hash.match(/^#\/doctors\/(\d+)$/)?.[1])
+  // #/doctors/3 books a visit. #/doctors/3?move=12 moves visit 12 instead.
+  const doctor = hash.match(/^#\/doctors\/(\d+)(?:\?move=(\d+))?$/)
   const [role, setRole] = useState<Role | null>(null)
   const [checking, setChecking] = useState(true)
 
@@ -79,12 +81,14 @@ export default function App() {
       ) : !role ? (
         <SignIn onSignIn={setRole} />
       ) : role === 'staff' ? (
-        <main className="main">
-          <h1>Today's schedule</h1>
-          <p className="lead">You're signed in as staff. The schedule page is coming next.</p>
-        </main>
-      ) : doctorId ? (
-        <PickTime key={doctorId} providerId={doctorId} onSignedOut={onSignedOut} />
+        <Schedule onSignedOut={onSignedOut} />
+      ) : doctor ? (
+        <PickTime
+          key={hash}
+          providerId={Number(doctor[1])}
+          moveId={doctor[2] ? Number(doctor[2]) : undefined}
+          onSignedOut={onSignedOut}
+        />
       ) : hash === '#/visits' ? (
         <Visits onSignedOut={onSignedOut} />
       ) : (

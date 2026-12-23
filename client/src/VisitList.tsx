@@ -3,6 +3,7 @@ import { toDayText } from './slots.ts'
 
 export type Visit = {
   id: number
+  provider_id?: number
   name: string
   start_time: string
   status: 'booked' | 'cancelled' | 'checked_in'
@@ -96,6 +97,15 @@ export default function VisitList({ visits, error, onCancel }: Props) {
                   </div>
                 ) : (
                   <div className="visit-actions">
+                    {v.provider_id && (
+                      <a
+                        href={`#/doctors/${v.provider_id}?move=${v.id}`}
+                        className="button"
+                        aria-label={`Reschedule visit with ${v.name}`}
+                      >
+                        Reschedule
+                      </a>
+                    )}
                     <button
                       type="button"
                       className="button"
