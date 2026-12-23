@@ -66,7 +66,10 @@ app.get("/api/providers", async (req, res) => {
   }
 });
 app.get("/api/providers/:id", async (req, res) => {
-  
+  const id = Number(req.params.id)
+if (!Number.isInteger(id)) {
+  return res.status(400).json({ error: "Provider id must be a whole number" })
+}
   const result = await pool.query("SELECT * FROM providers WHERE id = $1", [req.params.id]);
   
   if (result.rows.length === 0) {
@@ -74,7 +77,9 @@ app.get("/api/providers/:id", async (req, res) => {
   }
   res.json(result.rows[0]);
 });
+
 app.get("/api/providers/:id/slots", async (req, res) => {
+  
   const date = req.query.date;
 
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
