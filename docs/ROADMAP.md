@@ -45,11 +45,11 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Loading, empty and error states; mobile pass
 
 ## 5. Ship it (Jan 13 – 24)
-- [ ] Hosted Postgres
-- [ ] Deploy frontend and API, set env vars
+- [x] Hosted Postgres
+- [x] Deploy frontend and API, set env vars
 - [ ] GitHub Actions: type check and tests on every push
 - [ ] README with screenshots, demo logins and an ER diagram
-- [ ] Check every flow on the live site
+- [x] Check every flow on the live site
 
 ## 6. Name, logo and domain (optional, by Feb 7)
 - [ ] Final app name

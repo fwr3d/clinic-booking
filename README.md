@@ -2,7 +2,7 @@
 
 A web app where patients book visits with a clinic's providers and front-desk staff check them in.
 
-**Status:** in development. Target: live demo by late January 2027.
+**[Try the live demo](https://clinic-booking-zj75.onrender.com)** as a patient or as staff, no account needed. It runs on free hosting, so the first load can take about a minute.
 
 ## Features (v1)
 
