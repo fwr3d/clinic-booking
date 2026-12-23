@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Logo from './Logo.tsx'
 import PickTime from './PickTime.tsx'
 import Providers from './Providers.tsx'
 import SignIn, { type Role } from './SignIn.tsx'
+import Visits from './Visits.tsx'
 
 // The page lives in the address after the #, so refresh and the Back button work.
 function useHash() {
@@ -33,6 +34,8 @@ export default function App() {
       .finally(() => setChecking(false))
   }, [])
 
+  const onSignedOut = useCallback(() => setRole(null), [])
+
   async function signOut() {
     const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null)
     if (!res?.ok) return
@@ -46,6 +49,16 @@ export default function App() {
         <a href="/" className="logo logo-hover" aria-label="Home">
           <Logo size={28} motion="arrive" />
         </a>
+        {role === 'patient' && (
+          <nav className="nav" aria-label="Main">
+            <a href="#/" aria-current={hash === '#/visits' ? undefined : 'page'}>
+              Doctors
+            </a>
+            <a href="#/visits" aria-current={hash === '#/visits' ? 'page' : undefined}>
+              My visits
+            </a>
+          </nav>
+        )}
         {role && (
           <div className="who">
             <span>{role === 'staff' ? 'Demo Staff' : 'Demo Patient'}</span>
@@ -71,7 +84,9 @@ export default function App() {
           <p className="lead">You're signed in as staff. The schedule page is coming next.</p>
         </main>
       ) : doctorId ? (
-        <PickTime key={doctorId} providerId={doctorId} onSignedOut={() => setRole(null)} />
+        <PickTime key={doctorId} providerId={doctorId} onSignedOut={onSignedOut} />
+      ) : hash === '#/visits' ? (
+        <Visits onSignedOut={onSignedOut} />
       ) : (
         <Providers />
       )}

@@ -271,8 +271,8 @@ export default function PickTime({ providerId, onSignedOut }: Props) {
           <button type="button" className="button" disabled={busy} onClick={() => undo(bar.id)}>
             Undo
           </button>
-          <a href="#/" className="button dark">
-            Done
+          <a href="#/visits" className="button dark">
+            My visits
           </a>
         </div>
       ) : bar.kind === 'taken' ? (

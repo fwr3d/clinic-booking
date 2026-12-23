@@ -1,0 +1,168 @@
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 20px;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a[aria-current='page'],
+.nav a:hover {
+  color: var(--ink);
+}
+
+.nav a:focus-visible,
+.tabs button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visits {
+  max-width: 820px;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin: 30px 0 22px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--disabled-bg);
+}
+
+.tabs button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(11, 11, 15, 0.12);
+}
+
+.visits .empty {
+  margin-top: 0;
+}
+
+.visit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  animation: fade-up 0.7s var(--ease-out) both;
+}
+
+.visit-date {
+  flex: none;
+  width: 64px;
+  padding: 10px 0;
+  border-radius: 18px;
+  background: var(--navy-tint);
+  color: var(--navy-ink);
+  text-align: center;
+}
+
+.visit-date span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.visit-date b {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.visit.cancelled .visit-date,
+.visit.cancelled .badge {
+  background: var(--disabled-bg);
+  color: var(--muted);
+}
+
+.visit-text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.visit-text h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.visit-text p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.visit-text .ask {
+  color: var(--ink);
+}
+
+.visit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    gap: 4px;
+  }
+  .nav {
+    margin-left: 8px;
+    gap: 0;
+  }
+  .nav a {
+    padding: 0 8px;
+  }
+  .who > span {
+    display: none;
+  }
+  .visit-actions {
+    width: 100%;
+  }
+  .visit-actions .button {
+    flex: 1;
+  }
+}

@@ -1,6 +1,7 @@
 @import './tokens.css';
 @import './signin.css';
 @import './booking.css';
+@import './visits.css';
 
 :root {
   font-family: var(--font);

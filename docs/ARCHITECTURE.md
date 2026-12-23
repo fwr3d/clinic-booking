@@ -20,6 +20,8 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 | `client/src/SignIn.tsx` | Demo login buttons |
 | `client/src/Providers.tsx` | The doctors list, with filters and next open time |
 | `client/src/PickTime.tsx` | Pick a day and time, confirm, undo |
+| `client/src/Visits.tsx` | My visits: loads the list and cancels |
+| `client/src/VisitList.tsx` | How the My visits page looks |
 | `client/src/slots.ts` | Date helpers and loading open times |
 | `client/src/tokens.css` | Design tokens (colors, radii, motion) |
 | `server/src/index.ts` | Express app and all routes |
