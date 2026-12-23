@@ -1,0 +1,287 @@
+/* Search */
+.search {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr auto;
+  margin-top: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-box);
+  background: var(--bg);
+}
+
+.search label {
+  min-width: 0;
+  padding: 11px 20px 10px;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.search input,
+.search select {
+  display: block;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  outline-offset: 4px;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* Browsers indent the text in a select a little. */
+.search select {
+  width: calc(100% + 4px);
+  margin-left: -4px;
+}
+
+.search input::placeholder {
+  color: var(--disabled-ink);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.search .button {
+  min-height: 52px;
+  margin: 8px;
+  padding: 0 28px;
+  font-size: 17px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: -16px;
+  color: var(--navy);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* Results */
+.week {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 0 16px;
+}
+
+.week h2 {
+  flex: 1;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.week span {
+  margin-right: 10px;
+  color: var(--muted);
+}
+
+.doctor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 588px;
+  gap: 20px 40px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.doctor-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.doctor-info h3 {
+  margin-top: 2px;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.doctor-info p {
+  font-weight: 500;
+}
+
+.doctor-info .bio {
+  margin-top: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.days,
+.slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.days {
+  align-self: start;
+}
+
+.day {
+  min-height: 92px;
+  padding: 10px 2px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--open);
+  color: var(--navy);
+  font-size: 15px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.day b,
+.day span {
+  display: block;
+}
+
+.day b,
+.day .open {
+  font-weight: 600;
+}
+
+.day .open {
+  margin-top: 8px;
+}
+
+.day:hover {
+  background: var(--open-hover);
+}
+
+.day[aria-expanded='true'] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.day:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  cursor: default;
+}
+
+.day:disabled b,
+.day:disabled .open {
+  font-weight: 400;
+}
+
+.times {
+  grid-column: 2;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.times h4 {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.slot {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.slot:hover {
+  border-color: var(--navy);
+}
+
+.slot[aria-pressed='true'] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+/* Confirm, booked, moved and taken messages. */
+.panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 14px 14px 18px;
+  border-radius: 8px;
+  background: var(--wash);
+  scroll-margin: 20px;
+}
+
+.panel p {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.panel b {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .doctor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .times {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .search label {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .week {
+    flex-wrap: wrap;
+    padding-top: 20px;
+  }
+  .week h2 {
+    flex-basis: 100%;
+  }
+  .week span {
+    flex: 1;
+    margin: 0;
+    font-size: 15px;
+  }
+  .week .button {
+    padding: 0 14px;
+  }
+  .doctor-info {
+    gap: 16px;
+  }
+  .doctor-info .portrait {
+    width: 72px;
+    height: 72px;
+  }
+  .days,
+  .slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .day {
+    min-height: 80px;
+  }
+  .panel {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .panel p {
+    flex-basis: 70%;
+  }
+  .panel .button {
+    flex: 1 1 auto;
+  }
+}

@@ -10,7 +10,7 @@ A web app where patients book visits with a clinic's providers and front-desk st
 | --- | --- |
 | ![Choosing a day and time with a doctor](docs/screenshots/pick-a-time.png) | ![Today's visits with check-in buttons](docs/screenshots/staff-schedule.png) |
 | **Find a doctor** | **My visits** |
-| ![Doctors with filters and next open time](docs/screenshots/doctors.png) | ![Upcoming visits with reschedule and cancel](docs/screenshots/my-visits.png) |
+| ![Doctors with search and a week of open times](docs/screenshots/doctors.png) | ![Upcoming visits with reschedule and cancel](docs/screenshots/my-visits.png) |
 
 <details>
 <summary>On a phone</summary>
@@ -29,7 +29,7 @@ The sign-in page has one-click buttons, or log in through the API:
 | Feature | Who | What it does |
 | --- | --- | --- |
 | Sign in with one-click demo logins | Patient, staff | Try the app without making an account |
-| Browse providers, filter by specialty | Patient | Cards show name, specialty and next open time |
+| Search doctors by specialty, name or day | Patient | Every doctor shows six days and how many times are open |
 | See open times and book | Patient | Booking a time removes it for everyone |
 | My visits: view, cancel, reschedule | Patient | Cancel frees the time; reschedule moves the visit |
 | Today's schedule with check-in | Staff | Staff see every provider's visits for today and check patients in |

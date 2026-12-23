@@ -1,68 +1,48 @@
 # Design
 
-Modern and clean: crisp white, near-black ink, one navy accent. Sans-serif only. Motion is functional (loading, picking, confirming), never decorative splash screens. Approved 2026-12-11.
+It should look like a real healthcare company: calm, clear, and quick to book with. Open times are right in the list of doctors, so a visit takes three clicks: a day, a time, confirm. Approved 2026-12-23. It replaces the first design (white cards, pill buttons, a separate page for picking a time).
 
-Tokens in code: [`client/src/tokens.css`](../client/src/tokens.css). Logo component: [`client/src/Logo.tsx`](../client/src/Logo.tsx), motions in [`client/src/logo.css`](../client/src/logo.css).
+Tokens in code: [`client/src/tokens.css`](../client/src/tokens.css). Logo: [`Logo.tsx`](../client/src/Logo.tsx). Doctor portraits: [`Portrait.tsx`](../client/src/Portrait.tsx).
 
 ## Rules
-- Sans-serif only (Geist). No serif fonts, no cream or warm palettes, no novelty styles.
-- One accent color (navy). Light navy tints are fine in the UI.
-- **No app name anywhere in the UI** until a name is chosen. The header shows only the Halfway mark.
-- Respect `prefers-reduced-motion`: every animation turns off.
+- One accent color, navy. Light blue means "open", grey means "nothing here".
+- Rows with thin lines, not boxes inside boxes.
+- Only show what the app really has: no made-up ratings, reviews or insurance.
+- Buttons, days and times are at least 44px tall, so they are easy to tap.
+- Every page has loading, empty and error states, and works down to 320px wide.
+- `prefers-reduced-motion` turns every animation off.
+- "Clinic Booking" is a working name.
 
 ## Color
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--bg` | `#FFFFFF` | Page and card background |
-| `--ink` | `#0B0B0F` | Text, dark buttons, the confirm bar |
-| `--navy` | `#14286B` | The accent: selected day and time, avatars, primary actions |
-| `--blue` | `#2F6BFF` | Halfway's right half, confirm ring |
-| `--navy-tint` | `#ECEEF3` | Soft badges ("Next open: Today 2:30 PM") |
-| `--navy-ink` | `#101F55` | Text on navy tint |
-| `--muted` | `#6B6B76` | Secondary text, nav links, section labels |
-| `--line` | `#ECECEF` | Card borders, header divider |
-| `--line-strong` | `#E4E4E7` | Unselected button borders |
-| `--disabled-bg` | `#F4F4F6` | Taken time slot background |
-| `--disabled-ink` | `#A1A1AA` | Taken time slot text |
+| `--bg` | `#FFFFFF` | Page background |
+| `--wash` | `#EEF3FB` | The strip at the top of each page, confirm and booked messages |
+| `--ink` | `#1E2740` | Text |
+| `--muted` | `#59627A` | Secondary text |
+| `--navy` | `#14286B` | Headings, main buttons, the selected day and time |
+| `--navy-dark` | `#0D1D54` | Main button hover |
+| `--blue` | `#2F6BFF` | Right half of the logo, focus outline |
+| `--open` | `#E2EBFD` | A day with open times, badges |
+| `--open-hover` | `#CFDDFB` | Hover on an open day |
+| `--line` | `#DBE1EC` | Lines between rows |
+| `--line-strong` | `#B9C7E4` | Borders on buttons, times and the search bar |
+| `--disabled-bg`, `--disabled-ink` | `#F5F6F9`, `#697186` | A day with nothing open |
 
 ## Type
-Geist 400 / 500 / 600 / 700, falling back to `system-ui`.
+Hanken Grotesk 400 to 700, falling back to `system-ui`.
 
-| Role | Size | Weight | Notes |
-| --- | --- | --- | --- |
-| Page title | 32px | 600 | letter-spacing −0.035em |
-| Body | 16px | 400 | |
-| Nav, buttons, slots | 14–15px | 500–600 | |
-| Section label | 14px | 600 | Muted color ("Morning", "Afternoon") |
-| Small meta | 11–13px | 400–600 | Day "12 open", badges |
-
-## Shape and spacing
-
-| Element | Radius | Size |
+| Role | Size | Weight |
 | --- | --- | --- |
-| Header | — | 72px tall, 1px bottom border, 40px side padding |
-| Content | — | max 1120px wide |
-| Provider card | 26px | 24px padding |
-| Avatar | 24px | 96px square |
-| Day picker button | 20px | 84px tall |
-| Time slot, badge, pill button | 999px (pill) | 52px tall (slot), 6 per row |
-| Bottom bar | 22px | 800px wide, floating 28px from the bottom |
+| Sign-in title | 48px (36px on small screens) | 600 |
+| Page title | 34px (27px on phones) | 600 |
+| Doctor name | 20px | 600 |
+| Body | 16px | 400 |
+| Days and times | 15px | 500 to 600 |
 
-Hover ("lift"): move up 2px and add `0 10px 24px rgba(20,40,107,.12)`, 0.2s ease.
-
-## Components
-
-**Time slot**, three states:
-- Open: white, ink text, `--line-strong` border.
-- Selected: navy background, white text.
-- Taken: `--disabled-bg`, `--disabled-ink`, dashed border, struck-through text, not clickable.
-
-**Day picker:** a row of 6 equal buttons (Monday to Saturday) showing weekday, date number and how many times are open. Selected = navy.
-
-**Confirm bar:** once a time is picked, an ink bar slides up from the bottom with "Dr. Maya Patel · Mon, Dec 14 at 9:30 AM" and a white "Confirm booking" pill.
-
-**Booked toast:** replaces the bar. A white card with the Halfway mark snapping shut and a blue ring, "You're booked", the summary, and an Undo button.
+## Shape
+Content is at most 1160px wide. Buttons, days and times have a 7px radius, and the search bar 10px. Portraits are round.
 
 ## Logo: Halfway
 A circle cut top to bottom. The navy left half (`#14286B`) sits higher and the blue right half (`#2F6BFF`) sits lower: the patient and the clinic each coming halfway. No letters. When a booking is confirmed the halves slide shut. Chosen 2026-12-15 (variant 04, "Side by Side"). Also the favicon.
@@ -73,32 +53,20 @@ A circle cut top to bottom. The navy left half (`#14286B`) sits higher and the b
 | --- | --- | --- | --- |
 | `arrive` | Header mark on page load. Halves slide in from above and below | Once, 0.8s | In use |
 | Rock (`.logo-hover`) | Hovering the header mark. A small nod | 0.45s | In use |
-| `breathe` | Loading. Halves drift apart and back | Loop, 1.1s each way | In use ("Loading doctors…") |
+| `breathe` | Loading. Halves drift apart and back | Loop, 1.1s each way | In use (every page) |
 | `trade` | Loader alternative. Half turns swap navy and blue | Loop, 1.6s | Spare |
-| `pass` | Day changed in the day picker | Once, 0.4s | Ready for Pick a time |
-| `nope` | The picked slot was just taken | Once, 0.5s | Ready for Pick a time |
-| `snap` | Booked toast. Halves meet with an overshoot, a ring pulses out, stays shut | 0.6s snap, 0.9s ring | Ready for the booked toast |
-| `ping` | A reminder is due | Once, 0.8s | Ready for My visits |
-| `open` | Next to "Next open: Today 2:30 PM". The navy half lifts like a lid | Once, 0.6s | Ready for Providers |
-
-## Motion
-
-| Name | What it does | Timing |
-| --- | --- | --- |
-| Fade up | Sections rise 18px and fade in on load | 0.7s, `cubic-bezier(.2,.7,.2,1)`, staggered 80ms |
-| Pop | Time slots scale in from 0.6 | 0.45s, staggered 30ms per slot |
-| Bar up | Confirm bar and toast slide up from below | 0.5s, `cubic-bezier(.2,.8,.2,1)` |
-| Logo motions | See the Logo table above | |
+| `pass` | Day changed in the day picker | Once, 0.4s | Spare |
+| `nope` | The picked slot was just taken | Once, 0.5s | In use |
+| `snap` | Booked and moved messages. Halves meet with an overshoot, a ring pulses out, stays shut | 0.6s snap, 0.9s ring | In use |
+| `ping` | A reminder is due | Once, 0.8s | Spare |
+| `open` | The navy half lifts like a lid | Once, 0.6s | Spare |
 
 ## Screens
 
 | Screen | Who | What's on it |
 | --- | --- | --- |
-| Landing | Visitor | Hero with floating cards, "Try as patient" and "Try as staff" demo buttons |
-| Sign in | Visitor | Demo login buttons |
-| Providers | Patient | Provider cards with specialty filters and next open time |
-| Pick a time | Patient | Provider header, day picker, Morning and Afternoon slot grids, confirm bar, booked toast |
+| Sign in | Visitor | What the app does, demo logins, the doctors |
+| Find a doctor | Patient | Search by specialty, doctor and day. Each doctor shows six days with how many times are open. Pick a day, then a time, then confirm |
+| Pick a new time | Patient | The same page with one doctor, for moving a visit |
 | My visits | Patient | Upcoming and past visits with cancel and reschedule |
-| Today's schedule | Staff | Every provider's visits for today in time order, with Check in buttons |
-
-Every screen also needs loading, empty and error states, and a mobile layout.
+| Today's schedule | Staff | A table of every visit today in time order, with Check in buttons |

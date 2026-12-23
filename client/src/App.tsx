@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import Doctors from './Doctors.tsx'
 import Logo from './Logo.tsx'
-import PickTime from './PickTime.tsx'
-import Providers from './Providers.tsx'
 import Schedule from './Schedule.tsx'
 import SignIn, { type Role } from './SignIn.tsx'
 import Visits from './Visits.tsx'
@@ -22,8 +21,9 @@ function useHash() {
 
 export default function App() {
   const hash = useHash()
-  // #/doctors/3 books a visit. #/doctors/3?move=12 moves visit 12 instead.
+  // #/doctors/3 shows one doctor. #/doctors/3?move=12 moves visit 12 to a new time.
   const doctor = hash.match(/^#\/doctors\/(\d+)(?:\?move=(\d+))?$/)
+  const onVisits = hash === '#/visits' || Boolean(doctor?.[2])
   const [role, setRole] = useState<Role | null>(null)
   const [checking, setChecking] = useState(true)
 
@@ -62,15 +62,16 @@ export default function App() {
   return (
     <div className="page">
       <header className="header">
-        <a href="/" className="logo logo-hover" aria-label="Home">
-          <Logo size={28} motion="arrive" />
+        <a href="/" className="brand logo-hover">
+          <Logo size={30} motion="arrive" />
+          Clinic Booking
         </a>
         {role === 'patient' && (
           <nav className="nav" aria-label="Main">
-            <a href="#/" aria-current={hash === '#/visits' ? undefined : 'page'}>
-              Doctors
+            <a href="#/" aria-current={onVisits ? undefined : 'page'}>
+              Find a doctor
             </a>
-            <a href="#/visits" aria-current={hash === '#/visits' ? 'page' : undefined}>
+            <a href="#/visits" aria-current={onVisits ? 'page' : undefined}>
               My visits
             </a>
           </nav>
@@ -96,17 +97,15 @@ export default function App() {
         <SignIn onSignIn={setRole} />
       ) : role === 'staff' ? (
         <Schedule onSignedOut={onSignedOut} />
-      ) : doctor ? (
-        <PickTime
-          key={hash}
-          providerId={Number(doctor[1])}
-          moveId={doctor[2] ? Number(doctor[2]) : undefined}
-          onSignedOut={onSignedOut}
-        />
       ) : hash === '#/visits' ? (
         <Visits onSignedOut={onSignedOut} />
       ) : (
-        <Providers />
+        <Doctors
+          key={hash}
+          onlyId={doctor ? Number(doctor[1]) : undefined}
+          moveId={doctor?.[2] ? Number(doctor[2]) : undefined}
+          onSignedOut={onSignedOut}
+        />
       )}
     </div>
   )

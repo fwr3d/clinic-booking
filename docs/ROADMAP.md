@@ -36,7 +36,8 @@ Dec 22 ─────────── Frontend ──────────
 
 ## 4. Frontend (Dec 22 – Jan 12)
 - [x] Vite + React + TypeScript app, providers page wired to the API
-- [x] Restyle to the approved design (navy, Geist, Halfway logo, no name)
+- [x] Restyle to the approved design
+- [x] Redesign: search, portraits and open times in the doctors list
 - [x] Login screen with demo patient and staff buttons
 - [x] Provider cards with filters
 - [x] Booking flow: day, open time, confirm

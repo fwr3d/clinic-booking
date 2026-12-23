@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Portrait from './Portrait.tsx'
 import { atClinic, toDayText } from './slots.ts'
 
 export type Visit = {
@@ -24,102 +25,102 @@ export default function VisitList({ visits, error, onCancel }: Props) {
   const shown = tab === 'upcoming' ? upcoming : past
 
   return (
-    <main className="main visits">
-      <div className="title-row">
-        <div>
-          <h1>My visits</h1>
-          <p className="lead">
-            {upcoming.length > 0 ? `${upcoming.length} coming up.` : 'No upcoming visits.'}
+    <main>
+      <div className="band">
+        <div className="wrap title-row">
+          <div>
+            <h1>My visits</h1>
+            <p className="lead">
+              {upcoming.length > 0 ? `${upcoming.length} coming up.` : 'No upcoming visits.'}
+            </p>
+          </div>
+          <a href="#/" className="button navy">
+            Book a visit
+          </a>
+        </div>
+      </div>
+
+      <div className="wrap">
+        <div className="tabs" role="group" aria-label="Which visits to show">
+          <button type="button" aria-pressed={tab === 'upcoming'} onClick={() => setTab('upcoming')}>
+            Upcoming ({upcoming.length})
+          </button>
+          <button type="button" aria-pressed={tab === 'past'} onClick={() => setTab('past')}>
+            Past ({past.length})
+          </button>
+        </div>
+
+        {error && (
+          <p className="status error" role="alert">
+            {error}
           </p>
-        </div>
-        <a href="#/" className="button navy">
-          Book a visit
-        </a>
-      </div>
+        )}
 
-      <div className="tabs" role="group" aria-label="Which visits to show">
-        <button type="button" aria-pressed={tab === 'upcoming'} onClick={() => setTab('upcoming')}>
-          Upcoming ({upcoming.length})
-        </button>
-        <button type="button" aria-pressed={tab === 'past'} onClick={() => setTab('past')}>
-          Past ({past.length})
-        </button>
-      </div>
+        {!error && shown.length === 0 && (
+          <div className="empty">
+            <h2>{tab === 'upcoming' ? 'Nothing coming up' : 'No past visits'}</h2>
+            <p>Book a visit and it shows up here.</p>
+          </div>
+        )}
 
-      {error && (
-        <p className="status error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {!error && shown.length === 0 && (
-        <div className="empty">
-          <h2>{tab === 'upcoming' ? 'Nothing coming up' : 'No past visits'}</h2>
-          <p>Book a visit and it shows up here.</p>
-        </div>
-      )}
-
-      <ul className="visit-list">
-        {shown.map((v) => {
-          const date = atClinic(v.start_time)
-          const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-          return (
-            <li key={v.id} className={`visit ${v.status}`}>
-              <div className="visit-date" aria-hidden="true">
-                <span>{date.toLocaleDateString('en-US', { month: 'short' })}</span>
-                <b>{date.getDate()}</b>
-              </div>
-              <div className="visit-text">
-                <h2>
-                  {v.name} <span className="badge">{badges[v.status]}</span>
-                </h2>
-                <p>
-                  {toDayText(date)} at {time}
-                </p>
-                {asking === v.id && <p className="ask">Cancel this visit? The time opens up for others.</p>}
-              </div>
-              {isUpcoming(v) &&
-                (asking === v.id ? (
-                  <div className="visit-actions">
-                    <button type="button" className="button" onClick={() => setAsking(null)}>
-                      Keep it
-                    </button>
-                    <button
-                      type="button"
-                      className="button dark"
-                      onClick={() => {
-                        setAsking(null)
-                        onCancel(v.id)
-                      }}
-                    >
-                      Yes, cancel
-                    </button>
-                  </div>
-                ) : (
-                  <div className="visit-actions">
-                    {v.provider_id && (
-                      <a
-                        href={`#/doctors/${v.provider_id}?move=${v.id}`}
-                        className="button"
-                        aria-label={`Reschedule visit with ${v.name}`}
+        <ul className="visit-list">
+          {shown.map((v) => {
+            const date = atClinic(v.start_time)
+            const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+            return (
+              <li key={v.id} className={`visit ${v.status}`}>
+                <Portrait name={v.name} />
+                <div className="visit-text">
+                  <h2>
+                    {toDayText(date)} at {time}
+                  </h2>
+                  <p>{v.name}</p>
+                  {asking === v.id && <p className="ask">Cancel this visit? The time opens up for others.</p>}
+                </div>
+                {!isUpcoming(v) && <span className="badge">{badges[v.status]}</span>}
+                {isUpcoming(v) &&
+                  (asking === v.id ? (
+                    <div className="visit-actions">
+                      <button type="button" className="button" onClick={() => setAsking(null)}>
+                        Keep it
+                      </button>
+                      <button
+                        type="button"
+                        className="button dark"
+                        onClick={() => {
+                          setAsking(null)
+                          onCancel(v.id)
+                        }}
                       >
-                        Reschedule
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      className="button"
-                      aria-label={`Cancel visit with ${v.name}`}
-                      onClick={() => setAsking(v.id)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                ))}
-            </li>
-          )
-        })}
-      </ul>
+                        Yes, cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="visit-actions">
+                      {v.provider_id && (
+                        <a
+                          href={`#/doctors/${v.provider_id}?move=${v.id}`}
+                          className="button"
+                          aria-label={`Reschedule visit with ${v.name}`}
+                        >
+                          Reschedule
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="button"
+                        aria-label={`Cancel visit with ${v.name}`}
+                        onClick={() => setAsking(v.id)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ))}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </main>
   )
 }

@@ -1,34 +1,93 @@
-.visit-time {
-  flex: none;
-  width: 84px;
-  font-size: 16px;
+.schedule {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.schedule th {
+  padding: 24px 20px 12px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.schedule td {
+  height: 84px;
+  padding: 0 20px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.schedule th:last-child,
+.schedule td:last-child {
+  width: 130px;
+  padding-right: 0;
+  text-align: right;
+}
+
+.schedule time {
+  color: var(--navy);
+  font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.schedule .visit {
-  min-height: 82px;
+.schedule .patient {
+  font-size: 18px;
+  font-weight: 600;
 }
 
-.schedule .visit-text {
-  flex-basis: 120px;
+.schedule .with {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.visits .status.error {
-  margin: 0 0 20px;
+.schedule .portrait {
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
 }
 
-@media (max-width: 600px) {
-  .schedule .visit {
-    flex-wrap: nowrap;
-    gap: 10px;
-    padding: 16px;
+@media (max-width: 720px) {
+  .schedule thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
-  .schedule .visit-text {
-    flex: 1;
+  .schedule tr {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .visit-time {
-    width: 72px;
-    font-size: 15px;
+  .schedule td {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .schedule td:first-child {
+    grid-row: span 2;
+  }
+  .schedule td:nth-child(3) {
+    grid-row: 2;
+    grid-column: 2;
+    color: var(--muted);
+  }
+  .schedule td:last-child {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    width: auto;
+  }
+  .schedule time,
+  .schedule .patient {
+    font-size: 17px;
+  }
+  .schedule .portrait {
+    display: none;
   }
 }

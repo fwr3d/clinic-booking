@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Logo from './Logo.tsx'
+import Portrait from './Portrait.tsx'
 
 export type Role = 'patient' | 'staff'
 
@@ -17,7 +17,12 @@ const accounts: { role: Role; title: string; text: string }[] = [
   },
 ]
 
-const icon = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', strokeWidth: 2, 'aria-hidden': true }
+const team = [
+  { name: 'Dr. Maya Patel', specialty: 'Family Medicine' },
+  { name: 'Dr. James Okafor', specialty: 'Dermatology' },
+  { name: 'Dr. Elena Ruiz', specialty: 'Pediatrics' },
+  { name: 'Dr. Sam Lee', specialty: 'Physical Therapy' },
+]
 
 export default function SignIn({ onSignIn }: { onSignIn: (role: Role) => void }) {
   const [pending, setPending] = useState<Role | null>(null)
@@ -42,60 +47,52 @@ export default function SignIn({ onSignIn }: { onSignIn: (role: Role) => void })
   }
 
   return (
-    <main className="signin">
-      <h1>Sign in</h1>
-      <p className="lead">
-        This is a demo, so pick who you want to be. Each one is a real account with its own
-        permissions.
-      </p>
+    <main className="band">
+      <div className="wrap signin">
+        <div>
+          <h1>Book your next doctor visit</h1>
+          <p className="lead">
+            See who is open this week and pick a time that works. This is a demo with sample data, so
+            choose who you want to be.
+          </p>
 
-      <div className="accounts">
-        {accounts.map((a) => (
-          <button
-            key={a.role}
-            type="button"
-            className="account"
-            disabled={pending !== null}
-            onClick={() => signIn(a.role)}
-          >
-            <span className={`account-icon ${a.role}`}>
-              {a.role === 'patient' ? (
-                <svg {...icon} stroke="currentColor">
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-                </svg>
-              ) : (
-                <svg {...icon} stroke="currentColor">
-                  <rect x="4" y="5" width="16" height="15" rx="3" />
-                  <path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" />
-                </svg>
-              )}
-            </span>
-            <span className="account-text">
-              <b>{a.title}</b>
-              <span>{pending === a.role ? 'Signing in…' : a.text}</span>
-            </span>
-            {pending === a.role ? (
-              <Logo size={22} motion="breathe" />
-            ) : (
-              <svg {...icon} width={20} height={20} stroke="currentColor" className="chevron">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            )}
-          </button>
-        ))}
+          <div className="accounts">
+            {accounts.map((a) => (
+              <button
+                key={a.role}
+                type="button"
+                className={`account ${a.role}`}
+                disabled={pending !== null}
+                onClick={() => signIn(a.role)}
+              >
+                <b>{a.title}</b>
+                <span>{pending === a.role ? 'Signing in…' : a.text}</span>
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <p className="status error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <section className="team">
+          <h2>Our doctors</h2>
+          <ul>
+            {team.map((d) => (
+              <li key={d.name}>
+                <Portrait name={d.name} />
+                <div>
+                  <b>{d.name}</b>
+                  <span>{d.specialty}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-
-      {error && (
-        <p className="status error" role="alert">
-          {error}
-        </p>
-      )}
-
-      <p className="note">
-        Passwords are hashed with bcrypt and you stay signed in with an httpOnly cookie. A patient
-        can't open staff pages: the server answers 403.
-      </p>
     </main>
   )
 }

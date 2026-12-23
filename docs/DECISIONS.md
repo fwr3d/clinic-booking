@@ -4,6 +4,7 @@ Every design decision and why, newest first.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | Redesign: open times shown in the list of doctors | The first design looked like a template and needed an extra page to book. Now people compare doctors and book in one place. Tradeoff: the page asks for six days per doctor at once |
 | 2026-12-23 | Sessions stored in Postgres | In memory, every restart signed everyone out. Tradeoff: one small query per request |
 | 2026-12-23 | One server sends the website and the API | Same address, so the login cookie just works and there is no CORS setup. Tradeoff: they can't be scaled separately |
 | 2026-12-23 | All times use the clinic's time zone | A visit is at a place, so 9:00 means Indianapolis time on any server and for any visitor |

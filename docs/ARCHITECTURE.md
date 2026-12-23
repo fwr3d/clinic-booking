@@ -18,8 +18,8 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 | `client/` | React + TypeScript app (Vite) |
 | `client/src/App.tsx` | Asks who is signed in, then shows the right screen |
 | `client/src/SignIn.tsx` | Demo login buttons |
-| `client/src/Providers.tsx` | The doctors list, with filters and next open time |
-| `client/src/PickTime.tsx` | Pick a day and time to book, or to move a visit |
+| `client/src/Doctors.tsx` | Search doctors, see open times, and book or move a visit |
+| `client/src/Portrait.tsx` | The drawn doctor portraits |
 | `client/src/Schedule.tsx` | Staff: today's visits and check-in |
 | `client/src/Visits.tsx` | My visits: loads the list and cancels |
 | `client/src/VisitList.tsx` | How the My visits page looks |
