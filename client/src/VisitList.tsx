@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { toDayText } from './slots.ts'
+import { atClinic, toDayText } from './slots.ts'
 
 export type Visit = {
   id: number
@@ -61,7 +61,7 @@ export default function VisitList({ visits, error, onCancel }: Props) {
 
       <ul className="visit-list">
         {shown.map((v) => {
-          const date = new Date(v.start_time)
+          const date = atClinic(v.start_time)
           const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
           return (
             <li key={v.id} className={`visit ${v.status}`}>

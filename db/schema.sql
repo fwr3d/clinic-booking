@@ -34,3 +34,11 @@ create table bookings (
 create unique index one_booking_per_slot
   on bookings (provider_id, start_time)
   where status <> 'cancelled';
+
+-- Who is signed in right now. The server (connect-pg-simple) manages these rows.
+CREATE TABLE session (
+  sid varchar PRIMARY KEY,
+  sess json NOT NULL,
+  expire timestamp(6) NOT NULL
+);
+CREATE INDEX session_expire ON session (expire);

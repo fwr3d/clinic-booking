@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { pool } from "./db.js";
+import { addTodaysVisits } from "./demo.js";
 import bcrypt from "bcryptjs";
 const sql = await readFile(new URL("../../db/seed.sql", import.meta.url), "utf8");
 await pool.query(sql);
@@ -21,15 +22,7 @@ await pool.query(
     ('Tom Becker', 'tom@demo.com', $1, 'patient')`,
   [noLogin]
 );
-await pool.query(
-  `INSERT INTO bookings (patient_id, provider_id, start_time, status, checked_in_by) VALUES
-    (3, 1, CURRENT_DATE + time '09:00', 'checked_in', 2),
-    (4, 3, CURRENT_DATE + time '09:30', 'checked_in', 2),
-    (5, 2, CURRENT_DATE + time '10:20', 'booked', NULL),
-    (6, 1, CURRENT_DATE + time '11:00', 'booked', NULL),
-    (3, 4, CURRENT_DATE + time '14:15', 'booked', NULL),
-    (4, 2, CURRENT_DATE + time '15:00', 'cancelled', NULL)`
-);
+await addTodaysVisits();
 console.log("Seed data loaded.");
 
 await pool.end();

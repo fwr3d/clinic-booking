@@ -4,6 +4,9 @@ Every design decision and why, newest first.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | Sessions stored in Postgres | In memory, every restart signed everyone out. Tradeoff: one small query per request |
+| 2026-12-23 | One server sends the website and the API | Same address, so the login cookie just works and there is no CORS setup. Tradeoff: they can't be scaled separately |
+| 2026-12-23 | All times use the clinic's time zone | A visit is at a place, so 9:00 means Indianapolis time on any server and for any visitor |
 | 2026-12-12 | Use bcryptjs instead of bcrypt | bcrypt needs a native build, which fails on Windows ARM64. bcryptjs is pure JavaScript |
 | 2026-12-12 | After v1, add FHIR, an audit log and tests before other extras | FHIR `Slot` and `Appointment` map almost directly to these tables, and audit logs are standard in healthcare software |
 | 2026-12-11 | Double booking stopped by a partial unique index on bookings(provider_id, start_time), ignoring cancelled rows | Checking in code first leaves a race condition. The database accepts the first insert and rejects the second. Cancelled visits are kept as history, so they must not block the slot |

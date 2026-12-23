@@ -56,6 +56,10 @@ One row per visit. Cancelled visits are kept as history.
 | checked_in_by | integer | FK → users.id, the staff member who checked the patient in |
 | created_at | timestamptz | Defaults to now |
 
+### session
+
+Who is signed in right now. Managed by `connect-pg-simple`, so restarting the server doesn't sign anyone out.
+
 ## Double booking
 
 ```sql

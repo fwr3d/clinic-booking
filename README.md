@@ -59,6 +59,14 @@ Needs Node.js 24+ and PostgreSQL 19.
    ```
    Open http://localhost:5173.
 
+## Put it online
+
+Any Node host with a Postgres database works.
+
+1. Load `db/schema.sql` into the database, then run the seed script once.
+2. Set `DATABASE_URL` (a direct connection, not a pooled one), `SESSION_SECRET` and `NODE_ENV=production`.
+3. Build with `npm run build` and start with `npm start`, both from the main folder.
+
 ## Tech stack
 
 TypeScript · React · Vite · Node.js · Express · PostgreSQL · node-postgres (`pg`)

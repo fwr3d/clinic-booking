@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Logo from './Logo.tsx'
+import { atClinic } from './slots.ts'
 
 type Row = {
   id: number
@@ -15,7 +16,7 @@ export default function Schedule({ onSignedOut }: { onSignedOut: () => void }) {
   const [saving, setSaving] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [today] = useState(() =>
-    new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+    atClinic().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
   )
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export default function Schedule({ onSignedOut }: { onSignedOut: () => void }) {
         {rows.map((r) => (
           <li key={r.id} className="visit">
             <time className="visit-time" dateTime={r.start_time}>
-              {new Date(r.start_time).toLocaleTimeString('en-US', {
+              {atClinic(r.start_time).toLocaleTimeString('en-US', {
                 hour: 'numeric',
                 minute: '2-digit',
               })}

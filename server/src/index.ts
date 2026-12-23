@@ -4,6 +4,7 @@ import { pool } from "./db.js";
 import { sessions } from "./session.js";
 import bcrypt from "bcryptjs";
 export const app = express();
+app.set("trust proxy", 1); // the host handles https and passes requests on to us
 app.use(express.json());
 app.use(sessions);
 
