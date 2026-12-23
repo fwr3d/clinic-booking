@@ -132,7 +132,7 @@ app.post("/api/bookings",requireLogin, async (req, res)=>{
 app.get("/api/bookings/mine",requireLogin, async (req,res)=>{
   const patientId = req.session.userId
   const result = await pool.query(
-      "SELECT bookings.id, bookings.start_time, bookings.status, providers.name FROM bookings JOIN providers ON bookings.provider_id = providers.id WHERE bookings.patient_id = $1 ORDER BY bookings.start_time",
+      "SELECT bookings.id,bookings.provider_id, bookings.start_time, bookings.status, providers.name FROM bookings JOIN providers ON bookings.provider_id = providers.id WHERE bookings.patient_id = $1 ORDER BY bookings.start_time",
       [patientId]
     )
     return res.json(result.rows)

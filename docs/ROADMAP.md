@@ -40,7 +40,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Login screen with demo patient and staff buttons
 - [x] Provider cards with filters
 - [x] Booking flow: day, open time, confirm
-- [ ] My visits: cancel and reschedule
+- [x] My visits: cancel and reschedule
 - [x] Staff schedule with check-in
 - [ ] Loading, empty and error states; mobile pass
 
