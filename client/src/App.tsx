@@ -36,6 +36,20 @@ export default function App() {
       .finally(() => setChecking(false))
   }, [])
 
+  // The browser tab says which page you're on.
+  const title = !role
+    ? 'Sign in'
+    : role === 'staff'
+      ? "Today's schedule"
+      : hash === '#/visits'
+        ? 'My visits'
+        : doctor
+          ? 'Pick a time'
+          : 'Book a visit'
+  useEffect(() => {
+    document.title = title
+  }, [title])
+
   const onSignedOut = useCallback(() => setRole(null), [])
 
   async function signOut() {

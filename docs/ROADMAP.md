@@ -42,7 +42,7 @@ Dec 22 ─────────── Frontend ──────────
 - [x] Booking flow: day, open time, confirm
 - [x] My visits: cancel and reschedule
 - [x] Staff schedule with check-in
-- [ ] Loading, empty and error states; mobile pass
+- [x] Loading, empty and error states; mobile pass
 
 ## 5. Ship it (Jan 13 – 24)
 - [ ] Hosted Postgres
