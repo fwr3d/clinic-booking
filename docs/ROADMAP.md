@@ -47,8 +47,8 @@ Dec 22 ─────────── Frontend ──────────
 ## 5. Ship it (Jan 13 – 24)
 - [x] Hosted Postgres
 - [x] Deploy frontend and API, set env vars
-- [ ] GitHub Actions: type check and tests on every push
-- [ ] README with screenshots, demo logins and an ER diagram
+- [x] GitHub Actions: type check and tests on every push
+- [x] README with screenshots, demo logins and an ER diagram
 - [x] Check every flow on the live site
 
 ## 6. Name, logo and domain (optional, by Feb 7)
