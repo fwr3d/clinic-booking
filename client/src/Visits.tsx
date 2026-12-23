@@ -27,6 +27,9 @@ export default function Visits({ onSignedOut }: { onSignedOut: () => void }) {
     if (res?.status === 401) return onSignedOut()
     if (res?.ok) {
       setVisits(visits.map((v) => (v.id === id ? { ...v, status: 'cancelled' } : v)))
+    } else if (res?.status === 409) {
+      // Someone changed it first, for example staff checked the patient in.
+      setError('That visit can no longer be cancelled. Refresh the page to see why.')
     } else {
       setError('Could not cancel that visit. Please try again.')
     }

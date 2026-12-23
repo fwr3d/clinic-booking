@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Portrait from './Portrait.tsx'
 import { atClinic, toDayText } from './slots.ts'
 
@@ -18,6 +18,15 @@ type Props = { visits: Visit[]; error: string; onCancel: (id: number) => void }
 export default function VisitList({ visits, error, onCancel }: Props) {
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming')
   const [asking, setAsking] = useState<number | null>(null)
+  // Buttons swap places when we ask, so keyboard focus has to be moved by hand.
+  const [kept, setKept] = useState<number | null>(null)
+  const upcomingTab = useRef<HTMLButtonElement>(null)
+
+  function show(next: 'upcoming' | 'past') {
+    setTab(next)
+    setAsking(null)
+    setKept(null)
+  }
 
   const isUpcoming = (v: Visit) => v.status === 'booked' && new Date(v.start_time) > new Date()
   const upcoming = visits.filter(isUpcoming)
@@ -42,10 +51,15 @@ export default function VisitList({ visits, error, onCancel }: Props) {
 
       <div className="wrap">
         <div className="tabs" role="group" aria-label="Which visits to show">
-          <button type="button" aria-pressed={tab === 'upcoming'} onClick={() => setTab('upcoming')}>
+          <button
+            ref={upcomingTab}
+            type="button"
+            aria-pressed={tab === 'upcoming'}
+            onClick={() => show('upcoming')}
+          >
             Upcoming ({upcoming.length})
           </button>
-          <button type="button" aria-pressed={tab === 'past'} onClick={() => setTab('past')}>
+          <button type="button" aria-pressed={tab === 'past'} onClick={() => show('past')}>
             Past ({past.length})
           </button>
         </div>
@@ -80,8 +94,16 @@ export default function VisitList({ visits, error, onCancel }: Props) {
                 {!isUpcoming(v) && <span className="badge">{badges[v.status]}</span>}
                 {isUpcoming(v) &&
                   (asking === v.id ? (
-                    <div className="visit-actions">
-                      <button type="button" className="button" onClick={() => setAsking(null)}>
+                    <div key="ask" className="visit-actions">
+                      <button
+                        type="button"
+                        className="button"
+                        autoFocus
+                        onClick={() => {
+                          setKept(v.id)
+                          setAsking(null)
+                        }}
+                      >
                         Keep it
                       </button>
                       <button
@@ -89,6 +111,8 @@ export default function VisitList({ visits, error, onCancel }: Props) {
                         className="button dark"
                         onClick={() => {
                           setAsking(null)
+                          setKept(null)
+                          upcomingTab.current?.focus()
                           onCancel(v.id)
                         }}
                       >
@@ -96,7 +120,7 @@ export default function VisitList({ visits, error, onCancel }: Props) {
                       </button>
                     </div>
                   ) : (
-                    <div className="visit-actions">
+                    <div key="actions" className="visit-actions">
                       {v.provider_id && (
                         <a
                           href={`#/doctors/${v.provider_id}?move=${v.id}`}
@@ -110,6 +134,7 @@ export default function VisitList({ visits, error, onCancel }: Props) {
                         type="button"
                         className="button"
                         aria-label={`Cancel visit with ${v.name}`}
+                        autoFocus={kept === v.id}
                         onClick={() => setAsking(v.id)}
                       >
                         Cancel

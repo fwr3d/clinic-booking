@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Logo from './Logo.tsx'
 import Portrait from './Portrait.tsx'
 import { atClinic } from './slots.ts'
@@ -11,34 +11,57 @@ type Row = {
   patient_name: string
 }
 
+const REFRESH_EVERY = 30_000
+
+function todayText() {
+  return atClinic().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+}
+
 export default function Schedule({ onSignedOut }: { onSignedOut: () => void }) {
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<number | null>(null)
   const [error, setError] = useState('')
-  const [today] = useState(() =>
-    atClinic().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
-  )
+  const [today, setToday] = useState(todayText)
+  const checkIns = useRef(0) // goes up with every check-in
 
   useEffect(() => {
     async function load() {
+      const before = checkIns.current
       const res = await fetch('/api/schedule/today')
       if (res.status === 401) return onSignedOut()
       if (!res.ok) throw new Error()
-      setRows(await res.json())
+      const latest = await res.json()
+      // If someone was checked in while this loaded, it is already out of date.
+      if (before !== checkIns.current) return
+      setRows(latest)
+      setToday(todayText())
     }
     load()
       .catch(() => setError("Could not load today's schedule. Please refresh the page."))
       .finally(() => setLoading(false))
+
+    // Keep up with new bookings while the page is on screen. If one try fails, the next may work.
+    const refresh = () => {
+      if (!document.hidden) load().catch(() => {})
+    }
+    const timer = setInterval(refresh, REFRESH_EVERY)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
   }, [onSignedOut])
 
   async function checkIn(id: number) {
+    checkIns.current++
     setSaving(id)
     setError('')
     try {
       const res = await fetch(`/api/bookings/${id}/check-in`, { method: 'PATCH' })
       if (res.status === 401) return onSignedOut()
       if (!res.ok) throw new Error()
+      checkIns.current++
       setRows((all) => all.map((r) => (r.id === id ? { ...r, status: 'checked_in' } : r)))
     } catch {
       setError('Could not check that patient in. Refresh the page to see the latest schedule.')
@@ -76,7 +99,11 @@ export default function Schedule({ onSignedOut }: { onSignedOut: () => void }) {
         {!loading && !error && rows.length === 0 && (
           <div className="empty">
             <h2>No visits today</h2>
-            <p>New bookings for today show up here.</p>
+            <p>
+              {today.startsWith('Sunday')
+                ? 'The clinic is closed on Sundays.'
+                : 'New bookings for today show up here.'}
+            </p>
           </div>
         )}
 

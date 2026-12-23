@@ -23,8 +23,8 @@ export default function Doctors({ onlyId, moveId, onSignedOut }: Props) {
   const [specialties, setSpecialties] = useState<string[]>([])
   const [filters, setFilters] = useState<Filters>({ specialty: '', name: '', day: '' })
   const [week, setWeek] = useState(0)
-  // Open times for each doctor and week, under keys like "3/0".
-  const [slots, setSlots] = useState<Record<string, string[][]>>({})
+  // Open times for each doctor and week, under keys like "3/0". null means they failed to load.
+  const [slots, setSlots] = useState<Record<string, string[][] | null>>({})
   // undefined: open the first day that has times. null: everything closed.
   const [picked, setPicked] = useState<{ id: number; day: number } | null | undefined>(undefined)
   const [time, setTime] = useState('')
@@ -61,7 +61,7 @@ export default function Doctors({ onlyId, moveId, onSignedOut }: Props) {
     for (const p of providers ?? []) {
       loadWeek(p.id, week)
         .then((times) => !stale && setSlots((all) => ({ ...all, [`${p.id}/${week}`]: times })))
-        .catch(() => !stale && setError('Could not load open times. Please refresh the page.'))
+        .catch(() => !stale && setSlots((all) => ({ ...all, [`${p.id}/${week}`]: null })))
     }
     return () => {
       stale = true
@@ -76,17 +76,19 @@ export default function Doctors({ onlyId, moveId, onSignedOut }: Props) {
   }, [time, note])
 
   const timesFor = (id: number) => slots[`${id}/${week}`]
-  const loaded = providers?.every((p) => timesFor(p.id)) ?? false
+  const loaded = providers?.every((p) => timesFor(p.id) !== undefined) ?? false
   const shown = (providers ?? []).filter(
     (p) =>
       p.name.toLowerCase().includes(filters.name) &&
-      (filters.day === '' || (timesFor(p.id)?.[Number(filters.day)].length ?? 0) > 0),
+      (filters.day === '' || timesFor(p.id) === null || (timesFor(p.id)?.[Number(filters.day)].length ?? 0) > 0),
   )
 
   function firstOpen() {
     if (!loaded) return null
     for (const p of shown) {
-      const day = filters.day === '' ? timesFor(p.id).findIndex((t) => t.length > 0) : Number(filters.day)
+      const times = timesFor(p.id)
+      if (!times) continue
+      const day = filters.day === '' ? times.findIndex((t) => t.length > 0) : Number(filters.day)
       if (day !== -1) return { id: p.id, day }
     }
     return null
@@ -286,25 +288,36 @@ export default function Doctors({ onlyId, moveId, onSignedOut }: Props) {
                     </div>
                   </div>
 
-                  <div className="days">
-                    {days.map((d, i) => {
-                      const open = times?.[i].length ?? 0
-                      return (
-                        <button
-                          key={toDateText(d)}
-                          type="button"
-                          className="day"
-                          disabled={open === 0}
-                          aria-expanded={day === i}
-                          onClick={() => pickDay(p.id, i)}
-                        >
-                          <b>{d.toLocaleDateString('en-US', { weekday: 'short' })}</b>
-                          <span>{d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                          <span className="open">{!times ? '…' : open > 0 ? `${open} open` : 'None'}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
+                  {times === null ? (
+                    <div className="panel no-times" role="alert">
+                      <p>
+                        <b>Could not load these times</b>
+                      </p>
+                      <button type="button" className="button" onClick={() => refresh(p.id)}>
+                        Try again
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="days">
+                      {days.map((d, i) => {
+                        const open = times?.[i].length ?? 0
+                        return (
+                          <button
+                            key={toDateText(d)}
+                            type="button"
+                            className="day"
+                            disabled={open === 0}
+                            aria-expanded={day === i}
+                            onClick={() => pickDay(p.id, i)}
+                          >
+                            <b>{d.toLocaleDateString('en-US', { weekday: 'short' })}</b>
+                            <span>{d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                            <span className="open">{!times ? '…' : open > 0 ? `${open} open` : 'None'}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
 
                   {(day !== null || here) && times && (
                     <div className="times">

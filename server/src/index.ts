@@ -3,9 +3,12 @@ import "dotenv/config";
 import { pool } from "./db.js";
 import { sessions } from "./session.js";
 import bcrypt from "bcryptjs";
+import helmet from "helmet";
+import { alwaysBody, badRequest, limitLogin, unknownRoute } from "./protect.js";
 export const app = express();
 app.set("trust proxy", 1); // the host handles https and passes requests on to us
-app.use(express.json());
+app.use(helmet()); // security headers
+app.use(express.json(), alwaysBody);
 app.use(sessions);
 
 async function getOpenSlots(providerId: number, date: string){
@@ -221,7 +224,7 @@ app.patch("/api/bookings/:id/check-in",requireStaff, async(req,res)=>{
   const updated = await pool.query("UPDATE bookings SET status = 'checked_in', checked_in_by = $2 WHERE bookings.id = $1 RETURNING *", [id,req.session.userId])
   return res.json(updated.rows[0])
 })
-app.post("/api/auth/login", async(req,res)=>{
+app.post("/api/auth/login", limitLogin, async(req,res)=>{
   const {email,password} = req.body
   if(!email||!password|| typeof password !== "string"){
     return res.status(400).json({error: "Email and password are required"})
@@ -268,6 +271,8 @@ function requireStaff(req: Request, res: Response, next: NextFunction) {
   }
   next()
 }
+app.use("/api", unknownRoute)
+app.use(badRequest)
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error(err)
   res.status(500).json({ error: "Something went wrong. Please try again." })

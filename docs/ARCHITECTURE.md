@@ -27,11 +27,12 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 | `client/src/tokens.css` | Design tokens (colors, radii, motion) |
 | `server/src/index.ts` | Express app and all routes |
 | `server/src/server.ts` | Starts the server (kept apart so tests can load the app without it). In production it also sends the built website |
+| `server/src/protect.ts` | Login limit, and clear answers to requests that make no sense |
 | `server/src/demo.ts` | Adds sample visits for today |
 | `server/test/` | API tests, run against their own `clinic_test` database |
 | `server/src/db.ts` | The `pg` connection pool, configured from `DATABASE_URL` |
 | `server/src/seed.ts` | Loads `db/seed.sql` (`npm.cmd run seed`) |
-| `server/.env` | `PORT` and `DATABASE_URL`. Gitignored; copy from `.env.example` |
+| `server/.env` | `PORT`, `DATABASE_URL` and `SESSION_SECRET`. Gitignored; copy from `.env.example` |
 | `db/schema.sql` | Tables, constraints, the double-booking index |
 | `db/seed.sql` | 4 providers and their weekly hours. Wipes bookings |
 | `docs/` | These docs |
@@ -40,9 +41,9 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 
 1. The patient picks a time and clicks **Confirm booking**.
 2. React sends `POST /api/bookings` with the provider and start time.
-3. The API checks the user is a signed-in patient.
+3. The API checks the user is signed in and the time is open.
 4. The API inserts the row. If the unique index rejects it, someone else just took the slot, and the API returns 409 "that time was just taken".
-5. React shows the booked toast, or the error with fresh times.
+5. React says "You're booked" under the doctor, or shows the error with fresh times.
 
 ## Open slots, end to end
 
@@ -51,7 +52,8 @@ In development, Vite proxies `/api` to `localhost:3001` ([`client/vite.config.ts
 ## Security basics
 - **Parameterized queries everywhere** (`$1`, `$2`), so user input is always data, never SQL.
 - **Secrets stay in `server/.env`**, which is gitignored.
-- **Passwords are stored only as hashes** (bcryptjs).
+- **Passwords are stored only as hashes** (bcryptjs), and ten wrong ones mean a 15 minute wait.
+- **Security headers** come from helmet, including a content security policy.
 - **Roles are checked in the API**, not just hidden in the UI: a patient calling a staff route gets 403.
 
 ## Running locally

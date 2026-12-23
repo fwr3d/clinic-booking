@@ -26,6 +26,7 @@ export default function App() {
   const onVisits = hash === '#/visits' || Boolean(doctor?.[2])
   const [role, setRole] = useState<Role | null>(null)
   const [checking, setChecking] = useState(true)
+  const [stuck, setStuck] = useState(false) // signing out failed
 
   // On page load, ask the server who is signed in. The cookie answers for us.
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function App() {
 
   async function signOut() {
     const res = await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null)
+    setStuck(!res?.ok)
     if (!res?.ok) return
     setRole(null)
     window.location.hash = '#/'
@@ -85,6 +87,14 @@ export default function App() {
           </div>
         )}
       </header>
+
+      {stuck && (
+        <div className="wrap">
+          <p className="status error" role="alert">
+            Could not sign you out. You are still signed in, so please try again.
+          </p>
+        </div>
+      )}
 
       {checking ? (
         <main className="main">

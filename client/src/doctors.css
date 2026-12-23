@@ -215,6 +215,11 @@
   scroll-margin: 20px;
 }
 
+.no-times {
+  align-self: start;
+  margin: 0;
+}
+
 .panel p {
   flex: 1;
   min-width: 0;
